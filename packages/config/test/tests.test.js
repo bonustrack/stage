@@ -36,6 +36,7 @@ const INVALID = [
   `expect(LIMIT).toBeLessThan(CONFIG.max);`,
   `expect(ITEMS.map((item) => item.label)).toEqual(['A', 'B']);`,
   `expect(Object.keys(CONFIG)).toEqual(['limits']);`,
+  `expect(Object.keys(CONFIG).sort()).toEqual(['limits']);`,
   `const expected = 5;\nexpect(LIMIT).toBe(expected);`,
   `const value = { a: 1 };\nexpect(value).toEqual({ a: 1 });`,
   `const a = 'x';\nexpect(a).toBe(a);`,

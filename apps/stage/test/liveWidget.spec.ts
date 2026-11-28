@@ -3,7 +3,6 @@ import { newNodeKey, type NodeResult } from '@stage-labs/client/nodes/protocol';
 import { ownNodeUrl } from '@stage-labs/client/nodes/publish';
 import {
   EMPTY_LIVE,
-  NODE_URL_HINTS,
   liveConfirmOf,
   livePreviewOf,
   liveProblemText,
@@ -109,10 +108,6 @@ describe('live widget status', () => {
       message: 'It loads from btc.example.com every minute while your Dashboard is open. That site sees your IP address, not your account.',
       confirmLabel: 'Add',
     });
-  });
-
-  test('every blocked link gets a hint', () => {
-    expect(Object.keys(NODE_URL_HINTS).sort()).toEqual(['credentials', 'insecure', 'invalid', 'local']);
   });
 });
 
