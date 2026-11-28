@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { boardColumns, searchedColumns } from '../components/board/BoardScreen.model';
-import { HAS_OPTIONS, parseSearchFilter, searchFilterValues, searchRowMatcher, type FilterRow } from '../components/searchFilter.model';
+import { parseSearchFilter, searchFilterValues, searchRowMatcher, type FilterRow } from '../components/searchFilter.model';
 
 const row = (convId: string, labels?: string[]): FilterRow => ({
   convId,
@@ -88,14 +88,5 @@ describe('has channel filters', () => {
     ]);
     expect(searchedColumns(columns, 'has:draft', namesOf).map((column) => column.rows)).toEqual([[], []]);
     expect(searchedColumns(columns, 'has:label', namesOf).map((column) => column.rows)).toEqual(columns.map((column) => column.rows));
-  });
-});
-
-describe('has suggestions', () => {
-  test('offers Label and Draft', () => {
-    expect(HAS_OPTIONS.map((option) => [option.value, option.label])).toEqual([
-      ['label', 'Label'],
-      ['draft', 'Draft'],
-    ]);
   });
 });

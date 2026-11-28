@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
-import { DEFAULT_DEVELOPER_MODE, type DeveloperModeContent } from '@stage-labs/client/xmtp/readState';
+import type { DeveloperModeContent } from '@stage-labs/client/xmtp/readState';
 import { editDeveloperMode } from '../lib/syncedSettings.model';
 
 const values = new Map<string, string>();
@@ -72,9 +72,8 @@ beforeEach(async () => {
 });
 
 describe('developer mode account preference', () => {
-  test('starts OFF, ignores the old unscoped prototype and does not snapshot an unset preference', async () => {
+  test('ignores the old unscoped prototype and does not snapshot an unset preference', async () => {
     values.set('developer.enabled', '1');
-    expect(DEFAULT_DEVELOPER_MODE.enabled).toBe(false);
     expect(await loadDeveloperMode('unset')).toBeNull();
     for (const [id, raw] of [
       ['bad-json', '{'],

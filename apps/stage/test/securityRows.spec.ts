@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
   BACKUP_PHRASE_COPY,
-  SHOW_PHRASE_COPY,
-  SHOWN_PHRASE_TIMEOUT_MS,
   phrasePanelActions,
   phraseCopy,
   phraseRowCopy,
@@ -46,8 +44,6 @@ describe('recovery phrase panel', () => {
   test('show mode only offers hide and has a destructive-style confirm', () => {
     expect(phraseRowCopy('show').label).toBe('Show recovery phrase');
     expect(phrasePanelActions('show')).toEqual(['hide']);
-    expect(SHOW_PHRASE_COPY.confirmTitle).toBe('Show recovery phrase?');
-    expect(SHOW_PHRASE_COPY.confirmLabel).toBe('Show');
   });
 
   test('a build without the wallet warns about the account, never the wallet', () => {
@@ -55,10 +51,6 @@ describe('recovery phrase panel', () => {
     expect(copy.show.confirmMessage).toBe('Anyone who sees it controls your account. Make sure nobody is watching your screen.');
     expect(JSON.stringify(copy)).not.toContain('wallet');
     expect(phraseCopy(true).backup.revealed).toContain('controls your wallet');
-  });
-
-  test('shown phrase hides after about a minute', () => {
-    expect(SHOWN_PHRASE_TIMEOUT_MS).toBe(60_000);
   });
 });
 

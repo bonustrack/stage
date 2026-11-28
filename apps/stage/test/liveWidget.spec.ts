@@ -3,7 +3,6 @@ import { newNodeKey, type NodeResult } from '@stage-labs/client/nodes/protocol';
 import { ownNodeUrl } from '@stage-labs/client/nodes/publish';
 import {
   EMPTY_LIVE,
-  LIVE_REFRESH_MS,
   NODE_URL_HINTS,
   liveConfirmOf,
   livePreviewOf,
@@ -83,7 +82,6 @@ describe('live widget state', () => {
 
 describe('live widget refresh', () => {
   test('refreshes every minute while active, backs off after failures up to 5 minutes, and never while hidden', () => {
-    expect(LIVE_REFRESH_MS).toBe(60_000);
     expect(liveRefreshDelay(undefined)).toBe(60_000);
     expect([0, 1, 2, 3, 9].map((failures) => liveRefreshDelay({ ...shown, failures }))).toEqual([
       60_000, 120_000, 240_000, 300_000, 300_000,

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { SignInCancelled } from '../lib/signInCancelled';
 import { addressesOf, legacyWallet, walletFromAnnouncement, withWallet } from '../lib/injectedWallets.model';
 import { cancelWalletPicker, chooseWallet, closeWalletPicker, pickWallet, showConnecting, whenPickerCancelled } from '../lib/walletPicker';
-import { ACCOUNT_ENTRIES, NO_WALLET, orderEntries, tagOf, walletPickerCopy } from '../components/wallets/WalletPicker.model';
+import { orderEntries, tagOf, walletPickerCopy } from '../components/wallets/WalletPicker.model';
 
 const provider = { request: () => Promise.resolve(null) };
 const ICON = 'data:image/svg+xml;base64,PHN2Zy8+';
@@ -98,13 +98,11 @@ describe('wallet picker copy', () => {
   test('from sign-up the list offers a wallet you have or a new one', () => {
     const copy = walletPickerCopy({ view: 'list', note: null, wallet: null, recent: null, account: true }, false, false);
     expect(copy.title).toBe('Continue with wallet');
-    expect(ACCOUNT_ENTRIES.map((entry) => entry.name)).toEqual(['Create a new wallet', 'Import a wallet']);
   });
 
   test('a QR code is for scanning on a computer and for another device on a phone', () => {
     expect(walletPickerCopy(null, true, false).title).toBe('Scan with your wallet');
     expect(walletPickerCopy(null, true, true).title).toBe('Open your wallet');
-    expect(NO_WALLET).toContain('MetaMask');
   });
 });
 

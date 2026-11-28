@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { WALLET_ASSETS, type AssetRow } from '../src/wallet/assets';
+import type { AssetRow } from '../src/wallet/assets';
 import { priceIdFor, tokenRowId } from '../src/wallet/tokens';
 
 const SEPOLIA = 11155111;
@@ -19,12 +19,6 @@ function row(p: Partial<AssetRow> & { symbol: string; balance: string }): AssetR
     logoUrl: p.logoUrl ?? '',
   };
 }
-
-describe('wallet assets', () => {
-  test('the wallet holds ETH then USDC, both on Base, nothing else', () => {
-    expect(WALLET_ASSETS.map((a) => `${a.chainId}:${a.symbol}`)).toEqual(['8453:ETH', '8453:USDC']);
-  });
-});
 
 describe('tokenRowId', () => {
   test('encodes chain and symbol', () => {

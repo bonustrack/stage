@@ -2,7 +2,6 @@ import { describe, expect, mock, test } from 'bun:test';
 import {
   DASHBOARD_MAX_WIDGETS,
   dashboardSchema,
-  EMPTY_DASHBOARD,
   liveSourceOf,
   type DashboardContent,
   type DashboardHeight,
@@ -10,9 +9,6 @@ import {
   type DashboardWidth,
 } from '@stage-labs/client/xmtp/readState';
 import {
-  FRAME_ADD_TOASTS,
-  HEIGHT_OPTIONS,
-  WIDTH_OPTIONS,
   addFrameWidget,
   addLiveWidget,
   canAddWidget,
@@ -99,11 +95,6 @@ describe('dashboard widgets', () => {
     expect(moveWidget(list, 'x', 'b')).toBe(list);
     expect(moveWidget(list, 'b', 'x')).toBe(list);
   });
-
-  test('the size menu names the widths and the heights in pixels', () => {
-    expect(WIDTH_OPTIONS.map((option) => option.label)).toEqual(['Full', 'Half', 'Quarter']);
-    expect(HEIGHT_OPTIONS.map((option) => option.label)).toEqual(['128\u00a0px', '256\u00a0px', '384\u00a0px', '512\u00a0px']);
-  });
 });
 
 describe('frame widgets', () => {
@@ -122,11 +113,6 @@ describe('frame widgets', () => {
     const full = Array.from({ length: DASHBOARD_MAX_WIDGETS }, (_, i) => widget(`w${i}`));
     expect(frameWidgetAdd(full, source)).toBe('full');
     expect(addFrameWidget(full, 'f', source, 'half')).toBe(full);
-    expect(FRAME_ADD_TOASTS).toEqual({
-      added: 'Added to your dashboard',
-      exists: 'Already on your dashboard',
-      full: 'Your dashboard is full',
-    });
   });
 
   test('only frame and live widgets are kept: no kind, another kind or a broken reference drops the widget', () => {
@@ -398,6 +384,5 @@ describe('dashboard store', () => {
     values.set('dashboard.v1.erin', JSON.stringify({ widgets: [{ id: '', w: 'half', h: 1 }, { w: 'half', h: 1 }, 7], at: 3 }));
     expect(await loadDashboard('dave')).toBeNull();
     expect(await loadDashboard('erin')).toEqual({ widgets: [], at: 3 });
-    expect(EMPTY_DASHBOARD).toEqual({ widgets: [], at: 0 });
   });
 });

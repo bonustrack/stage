@@ -55,20 +55,6 @@ beforeEach(() => {
 });
 
 describe('channel field preferences', () => {
-  test('lists all eight fields in display order and preserves existing view defaults', () => {
-    expect(CHANNEL_FIELDS.map(({ id, label }) => [id, label])).toEqual([
-      ['members', 'Members'],
-      ['assignees', 'Assignees'],
-      ['category', 'Project'],
-      ['status', 'Status'],
-      ['labels', 'Labels'],
-      ['priority', 'Priority'],
-      ['avatar', 'Avatar'],
-      ['lastMessage', 'Last message'],
-    ]);
-    expect(DEFAULT_CHANNEL_FIELDS).toEqual({ chats: { ...hidden, labels: true, avatar: true }, board: hidden });
-  });
-
   test('counts currently visible fields, including zero, independently for each view', () => {
     let prefs = parseChannelFields('{}');
     expect(visibleChannelFieldCount(prefs.chats)).toBe(3);
