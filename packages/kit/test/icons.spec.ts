@@ -36,10 +36,8 @@ describe('heroIconPaths', () => {
   test('returns non-empty path arrays for known names', () => {
     for (const name of ['academicCap', 'bell', 'ban', 'arrowLeft'] as const) {
       const paths = heroIconPaths(name);
-      expect(Array.isArray(paths)).toBe(true);
       expect(paths.length).toBeGreaterThan(0);
       for (const d of paths) {
-        expect(typeof d).toBe('string');
         expect(d.length).toBeGreaterThan(0);
       }
     }

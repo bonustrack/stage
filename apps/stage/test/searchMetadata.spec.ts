@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { boardColumns, searchedColumns } from '../components/board/BoardScreen.model';
 import {
-  FILTER_FIELDS,
-  PRIORITY_OPTIONS,
   parseSearchFilter,
   searchFilterSources,
   searchFilterToken,
@@ -110,10 +108,6 @@ describe('channel metadata search filters', () => {
 });
 
 describe('metadata filter suggestions', () => {
-  test('lists fields in right-panel order with Has last', () => {
-    expect(FILTER_FIELDS).toEqual(['member', 'category', 'status', 'priority', 'label', 'has']);
-  });
-
   test('collects real categories and freeform statuses, including unlabelled board cards', () => {
     const duplicate: FilterRow = { ...group('duplicate', []), category: 'stage', status: 'backlog' };
     const dm: FilterRow = { ...group('dm', []), peerAddress: BOB, category: 'Private', status: 'DM only' };
@@ -127,15 +121,6 @@ describe('metadata filter suggestions', () => {
       ),
     ).toMatchObject({ categories: [], statuses: [] });
     expect(searchFilterSources([dm], 'chats')).toMatchObject({ categories: ['Private'], statuses: ['DM only'] });
-  });
-
-  test('uses the fixed priority values in their existing order', () => {
-    expect(PRIORITY_OPTIONS.map((option) => [option.label, option.value])).toEqual([
-      ['Urgent', 'Urgent'],
-      ['High', 'High'],
-      ['Medium', 'Medium'],
-      ['Low', 'Low'],
-    ]);
   });
 
   test('an unseen status matches nothing', () => {

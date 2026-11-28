@@ -30,7 +30,6 @@ describe('channel status and priority', () => {
   test('normalizes status like category and uses the exact priority options', () => {
     expect(channelFieldOf('status', '  Needs   review ')).toBe('Needs review');
     expect(channelFieldOf('status', 'x'.repeat(40))).toBe('x'.repeat(24));
-    expect(CHANNEL_PRIORITIES).toEqual(['Urgent', 'High', 'Medium', 'Low']);
     for (const priority of CHANNEL_PRIORITIES) expect(priorityOf(` ${priority} `)).toBe(priority);
     for (const value of [undefined, null, '', '   ', 7, ['Work'], { name: 'Work' }]) {
       expect(channelFieldOf('status', value)).toBeNull();

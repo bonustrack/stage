@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  CHANNEL_WAITING_NOTICE,
   INACTIVE_SEND_MESSAGE,
   classifyKeyPackageStatuses,
   isGroupInactive,
@@ -24,14 +23,9 @@ describe('inactive conversations', () => {
   test('maps an inactive send error to readable copy and leaves others alone', () => {
     const mapped = readableSendError(new Error(NATIVE_INACTIVE));
     expect(mapped.message).toBe(INACTIVE_SEND_MESSAGE);
-    expect(INACTIVE_SEND_MESSAGE).not.toContain('Ffi');
     const other = new Error('boom');
     expect(readableSendError(other)).toBe(other);
     expect(readableSendError('plain').message).toBe('plain');
-  });
-
-  test('the waiting notice says how the device gets added', () => {
-    expect(CHANNEL_WAITING_NOTICE).toContain('sends a message');
   });
 });
 

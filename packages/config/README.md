@@ -10,18 +10,32 @@ It ships the **generic building blocks only**. Repo-specific topology (monorepo 
 bun add -D @stage-labs/config oxlint oxlint-tsgolint eslint typescript
 ```
 
-`eslint` is needed only for the `core` oxlint plugin. Version 0.1.0-beta.3 removed the ESLint presets (`eslint/base`, `eslint/single`, `eslint/vue`), the ESLint mode of `stage lint` and the Vue presets: stay on 0.1.0-beta.2 to keep them. Version 0.1.0-beta.7 renamed `stage typecheck` to `stage check` (`bun check`, no `tsc` fallback), added `stage fmt` and removed the madge preset, `stage madge` and `stage-madge`: turn on oxlint's `import/no-cycle` instead.
+`eslint` is needed only for the `core` oxlint plugin. Version 0.1.0-beta.3 removed the ESLint presets (`eslint/base`, `eslint/single`, `eslint/vue`), the ESLint mode of `stage lint` and the Vue presets: stay on 0.1.0-beta.2 to keep them. Version 0.1.0-beta.8 added the `tests` plugin (`tests/no-tautology`). Version 0.1.0-beta.7 renamed `stage typecheck` to `stage check` (`bun check`, no `tsc` fallback), added `stage fmt` and removed the madge preset, `stage madge` and `stage-madge`: turn on oxlint's `import/no-cycle` instead.
 
 ## `stage lint`
 
-`stage lint` runs `oxlint --type-aware` with the root `.oxlintrc.json` on the whole repo, on the given paths, or on the `--changed` files, and passes the other flags (`--fix`, `-f`, ...) to oxlint. It stops with an error when there is no `.oxlintrc.json`. Three JS plugins bring the rules oxlint does not have natively:
+`stage lint` runs `oxlint --type-aware` with the root `.oxlintrc.json` on the whole repo, on the given paths, or on the `--changed` files, and passes the other flags (`--fix`, `-f`, ...) to oxlint. It stops with an error when there is no `.oxlintrc.json`. Four JS plugins bring the rules oxlint does not have natively:
 
 - `@stage-labs/config/oxlint/comments`: `comments/no-comments`
 - `@stage-labs/config/oxlint/text`: `text/no-em-dash`
+- `@stage-labs/config/oxlint/tests`: `tests/no-tautology`, for test files (see below)
 - `@stage-labs/config/oxlint/core`: ESLint's own `no-restricted-syntax` and `quotes`, as `core/no-restricted-syntax` and `core/quotes`
 
 ```json
-{ "jsPlugins": ["@stage-labs/config/oxlint/comments", "@stage-labs/config/oxlint/text", "@stage-labs/config/oxlint/core"] }
+{
+  "jsPlugins": [
+    "@stage-labs/config/oxlint/comments",
+    "@stage-labs/config/oxlint/text",
+    "@stage-labs/config/oxlint/tests",
+    "@stage-labs/config/oxlint/core"
+  ]
+}
+```
+
+`tests/no-tautology` reports an `expect(...)` assertion whose outcome is fixed when the test is written, because neither the value under test nor the expected value runs any code: `expect(true).toBe(true)`, `expect(LIMIT).toBe(5)`, `expect(OPTIONS.map((o) => o.label)).toEqual(['A', 'B'])`, `const a = 1; expect(a).toBe(1)`. Such a test only restates the source and can never catch a bug. A side counts as constant when it is built from literals, imported bindings named in `CONSTANT_CASE`, `const` bindings with constant values (an object or array only when nothing but the assertion reads it), member reads with literal keys and pure built-ins over constants (`Object.keys`, `Array.isArray`, `map`, `filter`, `join`, ...). Spy and throw matchers (`toHaveBeenCalled*`, `toThrow*`, `resolves`, `rejects`) are skipped. Turn it on for test files only:
+
+```json
+{ "overrides": [{ "files": ["**/test/**", "**/*.{test,spec}.{ts,tsx}"], "rules": { "tests/no-tautology": "error" } }] }
 ```
 
 - `stage lint` / `stage lint --fix`: the whole repo.

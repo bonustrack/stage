@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import { ISOLATION_HEADERS, mimeFor, webFilePath } from '../src/assets';
+import { mimeFor, webFilePath } from '../src/assets';
 
 const root = path.resolve('/bundle/web');
 
@@ -24,12 +24,5 @@ describe('mimeFor', () => {
     expect(mimeFor('a.wasm')).toBe('application/wasm');
     expect(mimeFor('a.woff2')).toBe('font/woff2');
     expect(mimeFor('a.unknown')).toBe('application/octet-stream');
-  });
-});
-
-describe('ISOLATION_HEADERS', () => {
-  test('matches the headers the web deploy sends', () => {
-    expect(ISOLATION_HEADERS['cross-origin-opener-policy']).toBe('same-origin');
-    expect(ISOLATION_HEADERS['cross-origin-embedder-policy']).toBe('credentialless');
   });
 });

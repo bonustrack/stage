@@ -4,6 +4,7 @@
   "jsPlugins": [
     "@stage-labs/config/oxlint/comments",
     "@stage-labs/config/oxlint/text",
+    "@stage-labs/config/oxlint/tests",
     "@stage-labs/config/oxlint/core",
     "./apps/stage/oxlint-plugin.mjs"
   ],
@@ -435,7 +436,7 @@
     { "files": ["**/*.{js,jsx,cjs,mjs}"], "rules": { "comments/no-comments": "error", "text/no-em-dash": "error" } },
     {
       "files": ["**/test/**", "**/*.{test,spec}.{ts,tsx}", "**/*.test.*"],
-      "rules": { "comments/no-comments": "error", "text/no-em-dash": "error" }
+      "rules": { "comments/no-comments": "error", "text/no-em-dash": "error", "tests/no-tautology": "error" }
     }
   ]
 }

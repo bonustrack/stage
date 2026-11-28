@@ -75,8 +75,6 @@ for (const by of ['status', 'created', 'updated', 'priority'] as const) {
 
 describe('sorting defaults and boundaries', () => {
   test('Chats starts ungrouped by Updated descending; Board by Status and highest Priority', () => {
-    expect(DEFAULT_HOME_VIEW.groupBy).toBe('none');
-    expect(DEFAULT_HOME_VIEW.columnBy).toBe('status');
     expect(homeSortOf(DEFAULT_HOME_VIEW)).toEqual({ by: 'updated', direction: 'desc' });
     expect(homeSortOf({ ...DEFAULT_HOME_VIEW, view: 'board' })).toEqual({ by: 'priority', direction: 'desc' });
     const sameStatus = rows.map((r) => ({ ...r, status: 'Todo' }));

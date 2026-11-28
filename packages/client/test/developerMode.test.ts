@@ -20,8 +20,7 @@ const replay = (messages: SyncMessage[], afterNs = 0): DeveloperModeContent | nu
   collectSyncReplay(messages, afterNs, { inboxId: 'self', nowMs: 100 }).latest.developerMode;
 
 describe('developer mode sync', () => {
-  test('defaults OFF and validates a complete, nonnegative clocked boolean', () => {
-    expect(DEFAULT_DEVELOPER_MODE).toEqual(state(false, 0));
+  test('validates a complete, nonnegative clocked boolean', () => {
     for (const content of [state(false, 0), state(true, 12), state(false, 13)]) {
       expect(parseSyncState('developerMode', content)).toEqual(content);
     }
