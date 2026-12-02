@@ -59,7 +59,7 @@ import { usePeerProfiles, peerLabel } from '../../lib/peerProfiles';
 import { useStoreValue } from '../../lib/storeCore';
 import { useSafeAreaInsets } from '../../lib/safeArea';
 import { useEffectiveColorScheme, usePalette } from '../../lib/theme';
-import { useTopChromeInset, useWebTabRail } from '../../lib/webLayout';
+import { desktopTitleBarInset, useWebTabRail } from '../../lib/webLayout';
 import { convIdOfLine } from '@stage-labs/client/xmtp/line';
 import { createGroup } from '../../lib/xmtp.groups';
 import { getConvConsentState } from '../../lib/xmtp.conv';
@@ -277,7 +277,7 @@ function NewChatFooter(props: FormProps): React.ReactElement {
 }
 
 function CenteredNewChat(props: FormProps): React.ReactElement {
-  const height = useWindowDimensions().height - useTopChromeInset();
+  const height = useWindowDimensions().height - desktopTitleBarInset();
   return (
     <Column height={height} surface="surface" align="center" justify="center" padding={{ x: PAGE_GUTTER }}>
       <Column width="100%" maxWidth={CENTERED_MAX_WIDTH}>

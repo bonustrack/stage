@@ -3,7 +3,7 @@ import { usePathname } from 'expo-router';
 import { isRailRoute } from '../tabs/splitRoutes';
 import { isOnboardingRoute } from '../onboarding/nextRoute.model';
 import { usePalette } from '../../lib/theme';
-import { useTopChromeInset, useWebTabRail, WEB_TAB_RAIL_WIDTH } from '../../lib/webLayout';
+import { desktopTitleBarInset, useWebTabRail, WEB_TAB_RAIL_WIDTH } from '../../lib/webLayout';
 import { Column, pinnedEdges } from '../layout';
 
 const DRAG_REGION = { dataSet: { stagedrag: '1' } };
@@ -11,7 +11,7 @@ const CHROME_LAYER = 50;
 const PANEL_RADIUS = 8;
 
 export function TopChrome({ decorated }: { decorated: boolean }): React.ReactElement | null {
-  const inset = useTopChromeInset();
+  const inset = desktopTitleBarInset();
   const pathname = usePathname();
   const wide = useWebTabRail() && decorated && !isOnboardingRoute(pathname);
   const railed = wide && isRailRoute(pathname);

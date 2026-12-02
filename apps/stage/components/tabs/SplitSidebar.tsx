@@ -5,7 +5,7 @@ import { useVisibleUnreadCount } from '../home/unreadCount';
 import { unreadBadgeLabel } from '../../lib/format';
 import { HomeScreen } from '../home/HomeScreen';
 import { WebTabRail } from './WebTabRail';
-import { useTopChromeInset, useWebTabRail, WEB_TAB_RAIL_WIDTH } from '../../lib/webLayout';
+import { desktopTitleBarInset, useWebTabRail, WEB_TAB_RAIL_WIDTH } from '../../lib/webLayout';
 import { channelsPaneWidth } from './paneWidth';
 import { PaneResizeHandle } from './PaneResizeHandle';
 import { isRailOnlyRoute, isSplitRoute, isTabRoute } from './splitRoutes';
@@ -29,7 +29,7 @@ function paneScopeOf(active: boolean, railOnly: boolean): string | null {
 
 function SidePane({ full, children }: { full: boolean; children: React.ReactNode }): React.ReactElement {
   const paneWidth = channelsPaneWidth.use();
-  const inset = useTopChromeInset();
+  const inset = desktopTitleBarInset();
   const { border } = usePalette();
   return (
     <Column

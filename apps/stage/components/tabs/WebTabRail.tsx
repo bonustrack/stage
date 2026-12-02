@@ -4,7 +4,7 @@ import { Glyph, type CentralIcon } from '@stage-labs/kit/react-native/glyph';
 import { useRouter, type Href } from 'expo-router';
 import { usePalette } from '../../lib/theme';
 import { TAB_HREF, TAB_ORDER, homeTabIndex, type TabName } from '../SwipeTabs.model';
-import { useTopChromeInset, WEB_TAB_RAIL_WIDTH } from '../../lib/webLayout';
+import { desktopTitleBarInset, WEB_TAB_RAIL_WIDTH } from '../../lib/webLayout';
 import { AccountAvatarButton } from '../AccountAvatarButton';
 import { RailTooltip } from './RailTooltip';
 import { HoverTint } from '../hover';
@@ -184,7 +184,7 @@ export function WebTabBar({ pathname, unreadBadge }: { pathname: string; unreadB
 
 export function WebTabRail({ pathname, unreadBadge }: { pathname: string; unreadBadge: string | undefined }): React.ReactElement {
   const pal = usePalette();
-  const inset = useTopChromeInset();
+  const inset = desktopTitleBarInset();
   return (
     <Column
       width={WEB_TAB_RAIL_WIDTH}
