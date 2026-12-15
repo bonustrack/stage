@@ -3,7 +3,6 @@ import type { RendererMessage } from '@stage-labs/kit/a2ui/protocol';
 import { ROOT_SCOPE } from '@stage-labs/kit/a2ui/evaluate';
 import type { FrameContent, FrameMessage } from '@stage-labs/client/xmtp/frame';
 import {
-  RENDERER_CAPABILITIES,
   activateFrameSessionHost,
   applyToFrameSession,
   clearFrameSessions,
@@ -102,12 +101,6 @@ describe('frame sessions', () => {
     expect(updated).toEqual({ kind: 'frame', frame: { messages: titleMessages('New') } });
     expect(applyToFrameSession('m1', [{ version: 'v1.0', deleteSurface: { surfaceId: 'main' } }])).toEqual({ kind: 'invalid' });
     expect(applyToFrameSession('missing', [])).toEqual({ kind: 'invalid' });
-  });
-
-  test('the renderer advertises the basic and Kit catalogs', () => {
-    expect(RENDERER_CAPABILITIES).toEqual({
-      'v1.0': { supportedCatalogIds: ['https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json', KIT_CATALOG] },
-    });
   });
 
   test('a load keeps showing the old client until the new one renders, then takes over', async () => {

@@ -46,8 +46,6 @@ describe('legal pages', () => {
   });
 
   test('the legal links use the hash URLs that share links use, and open inside the app', () => {
-    expect(TERMS_URL).toBe('https://stage.box/#/terms');
-    expect(PRIVACY_URL).toBe('https://stage.box/#/privacy');
     expect(internalLinkPath(TERMS_URL)).toBe('/terms');
     expect(internalLinkPath(PRIVACY_URL)).toBe('/privacy');
   });

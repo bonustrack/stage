@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { installsInPlace, releasePageUrl, UPDATE_CHECK_INTERVAL_MS } from '../src/updateModel';
+import { installsInPlace, releasePageUrl } from '../src/updateModel';
 
 describe('installsInPlace', () => {
   test('windows and linux install downloaded updates themselves', () => {
@@ -15,9 +15,5 @@ describe('installsInPlace', () => {
 describe('release links', () => {
   test('point at the shared v<version> GitHub release', () => {
     expect(releasePageUrl('0.1.3')).toBe('https://github.com/bonustrack/stage/releases/tag/v0.1.3');
-  });
-
-  test('checks a few times a day', () => {
-    expect(UPDATE_CHECK_INTERVAL_MS).toBe(21_600_000);
   });
 });

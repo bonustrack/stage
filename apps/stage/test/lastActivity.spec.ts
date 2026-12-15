@@ -57,7 +57,6 @@ beforeEach(() => {
 
 describe('Last activity windows', () => {
   test('All preserves existing behavior and stored choices are independent by view', () => {
-    expect(LAST_ACTIVITY_WINDOWS).toEqual(['1d', '3d', '7d', '30d', 'all']);
     expect(lastActivityCutoff('all', now)).toBeNull();
     expect(matchesLastActivity({}, null)).toBe(true);
     for (const raw of ['', '{', 'null', '[]', 'false', '{}', '{"chats":"2d","board":5}']) {

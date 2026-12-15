@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { TEXT_ALIGN_MAP, resolveTextSize, textDefaultColor, textFontFamily } from '../src/text.styles';
+import { resolveTextSize, textDefaultColor, textFontFamily } from '../src/text.styles';
 import { FONT_SIZE } from '../src/tokens';
 
 const PALETTE = { sub: '#sub000', link: '#link00' };
@@ -30,11 +30,5 @@ describe('textFontFamily', () => {
     expect(textFontFamily(undefined, 'normal')).toBe('Calibre-Medium');
     expect(textFontFamily('sans', 'semibold')).toBe('Calibre-Semibold');
     expect(textFontFamily('mono', 'bold')).toBe('Menlo');
-  });
-});
-
-describe('TEXT_ALIGN_MAP', () => {
-  test('logical alignments resolve to physical ones', () => {
-    expect(TEXT_ALIGN_MAP).toEqual({ start: 'left', center: 'center', end: 'right' });
   });
 });

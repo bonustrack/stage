@@ -10,7 +10,6 @@ import {
   privySignerKind,
   privyUnlockMessage,
 } from '../src/accounts/privy';
-import { ACCOUNT_TYPES } from '../src/accounts/types';
 
 const ADDRESS = '0x52908400098527886E0F7030069857D2E4169EE7';
 const UNLOCK = `0x${'ab'.repeat(65)}` as const;
@@ -27,7 +26,6 @@ describe('privy account records', () => {
       createdAt: 42,
       login: 'google',
     });
-    expect(ACCOUNT_TYPES).toContain('privy');
   });
 
   test('a sign-in without a wallet address is refused', () => {

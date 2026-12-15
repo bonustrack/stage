@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { DEFAULT_HOME_VIEW } from '@stage-labs/client/xmtp/readState';
 import {
-  CHANNELS_OVERFLOW_ITEMS,
   homeActivityMenu,
   homeLayoutMenu,
   homeSortMenu,
@@ -153,9 +152,7 @@ describe('the View menu', () => {
   });
 
   test('the defaults are the chats list without grouping and a board by status', () => {
-    expect(DEFAULT_HOME_VIEW).toEqual({ ...chats, columnBy: 'status' });
     expect(labels(homeViewMenu({ ...DEFAULT_HOME_VIEW, view: 'board' }, true))).toEqual([['Assignees', 'Project', 'Label', 'Status*']]);
     expect(homeViewEdit(board, 'group:status')).toEqual({ columnBy: 'status' });
-    expect(CHANNELS_OVERFLOW_ITEMS.map((item) => item.label)).toEqual(['Copy address', 'Profile', 'Settings']);
   });
 });

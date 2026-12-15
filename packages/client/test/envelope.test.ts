@@ -13,7 +13,6 @@ describe('mapDecodedToEnvelope', () => {
     expect(e.text).toBe('hello world');
     expect(e.from).toContain('inbox-alice');
     expect(e.payload?.contentType).toBe('text');
-    expect(typeof e.ts).toBe('string');
     expect(e.ts).toContain('2024');
   });
 

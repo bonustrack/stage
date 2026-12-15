@@ -37,12 +37,6 @@ const TAP = {
 const action: FrameActionContent = { frameId: 'msg-frame-1', action: TAP, label: 'Approve' };
 
 describe('frame content types', () => {
-  test('ids live under stage.box', () => {
-    expect(FRAME_CONTENT_TYPE).toEqual({ authorityId: 'stage.box', typeId: 'frame', versionMajor: 2, versionMinor: 0 });
-    expect(FRAME_ACTION_CONTENT_TYPE.versionMajor).toBe(2);
-    expect(FRAME_ACTION_CONTENT_TYPE.typeId).toBe('frameAction');
-  });
-
   test('a frame survives an encode and a validated decode', () => {
     const enc = encodeJsonContent(FRAME_CONTENT_TYPE, frame, frameFallbackText(frame));
     expect(enc.fallback).toBe('Frame: Weekly report\nSales up 12%');

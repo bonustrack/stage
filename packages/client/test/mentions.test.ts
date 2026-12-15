@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseMentions, matchMembers, computeMentionQuery, MENTION_RE } from '../src/xmtp/mentions';
+import { parseMentions, matchMembers, computeMentionQuery } from '../src/xmtp/mentions';
 
 const A = '0x42e167e6bff0a3a701d8fa14f96a0f840eb939df';
 const B = '0xabc0000000000000000000000000000000000def';
@@ -28,8 +28,13 @@ describe('parseMentions', () => {
 
   test('is stateless across calls despite the global regex', () => {
     const body = `x @${A} y`;
-    expect(parseMentions(body)).toEqual(parseMentions(body));
-    expect(MENTION_RE.lastIndex).toBe(0);
+    const segments = [
+      { type: 'text', text: 'x ' },
+      { type: 'mention', address: A },
+      { type: 'text', text: ' y' },
+    ];
+    expect(parseMentions(body)).toEqual(segments);
+    expect(parseMentions(body)).toEqual(segments);
   });
 });
 

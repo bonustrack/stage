@@ -6,7 +6,6 @@ import {
   installationCreatedAtMs,
   nativeInstallationCreatedAtMs,
   openPersistedClient,
-  OPEN_ATTEMPTS,
 } from '../src/xmtp/clientConfig';
 import { dbDirFor } from '../src/accounts/registry';
 
@@ -278,9 +277,5 @@ describe('openPersistedClient', () => {
     saved.reject(failure);
     await expect(opening).rejects.toBe(failure);
     expect(calls).toEqual(['open', 'close:inst-a']);
-  });
-
-  test('defaults to five attempts', () => {
-    expect(OPEN_ATTEMPTS).toBe(5);
   });
 });

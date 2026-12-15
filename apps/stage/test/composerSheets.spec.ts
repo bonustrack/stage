@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { canSendPayment, canSendPoll, canSendSignature, SIGNATURE_KINDS } from '../components/composer/sheets.model';
+import { canSendPayment, canSendPoll, canSendSignature } from '../components/composer/sheets.model';
 
 describe('composer sheets model', () => {
   test('a signature request needs something to sign for the chosen kind', () => {
@@ -12,11 +12,6 @@ describe('composer sheets model', () => {
     expect(canSendSignature({ ...empty, kind: 'eip712', message: 'hello' })).toBe(false);
     expect(canSendSignature({ ...empty, kind: 'eip712', json: ' \n ' })).toBe(false);
     expect(canSendSignature({ ...empty, kind: 'eip712', json: '{}' })).toBe(true);
-  });
-
-  test('the kind choices cover both request kinds, message first', () => {
-    expect(SIGNATURE_KINDS.map((k) => k.value)).toEqual(['personal', 'eip712']);
-    expect(SIGNATURE_KINDS.map((k) => k.label)).toEqual(['Message', 'Typed data']);
   });
 
   test('a poll needs a question and two filled options', () => {

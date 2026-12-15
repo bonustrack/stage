@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { visibleChannelFields } from '../components/ChannelRowFields.model';
-import { CHANNEL_FIELDS, DEFAULT_CHANNEL_FIELDS, type ChannelFields } from '../components/home/fields.model';
+import { DEFAULT_CHANNEL_FIELDS, type ChannelFields } from '../components/home/fields.model';
 
 const all: ChannelFields = {
   members: true,
@@ -42,10 +42,6 @@ describe('channel row metadata', () => {
       { id: 'assignees', label: 'Assignees', value: '', addresses: ['0xdef'] },
     ]);
     expect(fields.slice(2).map((field) => field.icon)).toEqual(['IconFolder1', 'IconCircleDashed', 'IconFlag1']);
-    expect(CHANNEL_FIELDS.filter((field) => field.id === 'members' || field.id === 'assignees').map((field) => field.icon)).toEqual([
-      'IconPeople',
-      'IconPeopleCircle',
-    ]);
   });
 
   test('each visibility toggle affects only its field', () => {

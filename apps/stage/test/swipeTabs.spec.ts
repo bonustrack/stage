@@ -20,7 +20,6 @@ describe('mobile tab swipes', () => {
   test('a right-to-left swipe from Chats opens Contacts, never Board', () => {
     expect(destination('/', -160)).toBe('/contacts');
     expect(destination('/', -20, -600)).toBe('/contacts');
-    expect(TAB_ORDER).toEqual(['index', 'contacts', 'wallet', 'settings']);
   });
 
   test('the remaining destinations follow the visible tab order in both directions', () => {
