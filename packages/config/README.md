@@ -7,18 +7,18 @@ It ships the **generic building blocks only**. Repo-specific topology (monorepo 
 ## Install
 
 ```sh
-bun add -D @stage-labs/config oxlint oxlint-tsgolint eslint typescript
+bun add -D @stage-labs/config typescript
 ```
 
-`eslint` is needed only for the `core` oxlint plugin. Version 0.1.0-beta.3 removed the ESLint presets (`eslint/base`, `eslint/single`, `eslint/vue`), the ESLint mode of `stage lint` and the Vue presets: stay on 0.1.0-beta.2 to keep them. Version 0.1.0-beta.7 renamed `stage typecheck` to `stage check` (`bun check`, no `tsc` fallback), added `stage fmt` and removed the madge preset, `stage madge` and `stage-madge`: turn on oxlint's `import/no-cycle` instead.
+On Bun 1.5 or later, `stage lint` runs Bun's built-in `bun lint`, so oxlint is optional: add `oxlint oxlint-tsgolint` to keep linting with oxlint. `eslint` is needed only for the `core` plugin, which `bun lint` does not need (it has `no-restricted-syntax` natively). Version 0.1.0-beta.8 added the `bun lint` fallback and made `eslint` an optional peer. Version 0.1.0-beta.3 removed the ESLint presets (`eslint/base`, `eslint/single`, `eslint/vue`), the ESLint mode of `stage lint` and the Vue presets: stay on 0.1.0-beta.2 to keep them. Version 0.1.0-beta.7 renamed `stage typecheck` to `stage check` (`bun check`, no `tsc` fallback), added `stage fmt` and removed the madge preset, `stage madge` and `stage-madge`: turn on oxlint's `import/no-cycle` instead.
 
 ## `stage lint`
 
-`stage lint` runs `oxlint --type-aware` with the root `.oxlintrc.json` on the whole repo, on the given paths, or on the `--changed` files, and passes the other flags (`--fix`, `-f`, ...) to oxlint. It stops with an error when there is no `.oxlintrc.json`. Three JS plugins bring the rules oxlint does not have natively:
+`stage lint` runs `oxlint --type-aware` when `oxlint` is installed, and `bun lint --type-aware` (Bun 1.5 or later) when it is not, with the root `.oxlintrc.json` on the whole repo, on the given paths, or on the `--changed` files, and passes the other flags (`--fix`, `-f`, ...) to the linter. It stops with an error when there is no `.oxlintrc.json`. Three JS plugins bring the rules oxlint does not have natively:
 
 - `@stage-labs/config/oxlint/comments`: `comments/no-comments`
 - `@stage-labs/config/oxlint/text`: `text/no-em-dash`
-- `@stage-labs/config/oxlint/core`: ESLint's own `no-restricted-syntax` and `quotes`, as `core/no-restricted-syntax` and `core/quotes`
+- `@stage-labs/config/oxlint/core`: ESLint's own `no-restricted-syntax` and `quotes`, as `core/no-restricted-syntax` and `core/quotes` (with `bun lint`, use the native `no-restricted-syntax` instead)
 
 ```json
 { "jsPlugins": ["@stage-labs/config/oxlint/comments", "@stage-labs/config/oxlint/text", "@stage-labs/config/oxlint/core"] }

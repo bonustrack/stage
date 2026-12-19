@@ -1,12 +1,6 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "import"],
-  "jsPlugins": [
-    "@stage-labs/config/oxlint/comments",
-    "@stage-labs/config/oxlint/text",
-    "@stage-labs/config/oxlint/core",
-    "./apps/stage/oxlint-plugin.mjs"
-  ],
+  "jsPlugins": ["@stage-labs/config/oxlint/comments", "@stage-labs/config/oxlint/text", "./apps/stage/oxlint-plugin.mjs"],
   "categories": { "correctness": "off" },
   "options": { "typeAware": true },
   "rules": { "import/no-cycle": "error" },
@@ -171,7 +165,7 @@
         "stage/no-keyring-bypass": "error",
         "stage/native-only-in-seams": "error",
         "stage/no-silent-catch": "error",
-        "core/no-restricted-syntax": [
+        "no-restricted-syntax": [
           "error",
           {
             "selector": "JSXElement[openingElement.name.name=/^(Title)$/] JSXAttribute[name.name=/^(style|textStyle)$/] Property[key.name='fontSize']",
@@ -264,10 +258,7 @@
       ],
       "rules": { "no-restricted-imports": "off" }
     },
-    {
-      "files": ["apps/stage/components/landing/**", "apps/stage/components/smallText.ts"],
-      "rules": { "core/no-restricted-syntax": "off" }
-    },
+    { "files": ["apps/stage/components/landing/**", "apps/stage/components/smallText.ts"], "rules": { "no-restricted-syntax": "off" } },
     {
       "files": ["apps/stage/lib/safeArea.ts"],
       "rules": {
@@ -288,7 +279,7 @@
     {
       "files": ["apps/stage/lib/zerodev/keyring.ts", "apps/stage/lib/xmtp.dbkey.ts"],
       "rules": {
-        "core/no-restricted-syntax": [
+        "no-restricted-syntax": [
           "error",
           {
             "selector": "CallExpression[callee.object.name='secureStorage'][callee.property.name='set']:not([arguments.2.name=/^(STORE_OPTS|SENTINEL_OPTS)$/])",
@@ -304,7 +295,7 @@
     {
       "files": ["apps/stage/lib/cryptoShim.ts"],
       "rules": {
-        "core/no-restricted-syntax": [
+        "no-restricted-syntax": [
           "error",
           {
             "selector": "MemberExpression[object.name='Math'][property.name='random']",
@@ -347,7 +338,7 @@
     {
       "files": ["packages/kit/src/**/*.{ts,tsx}"],
       "rules": {
-        "core/no-restricted-syntax": [
+        "no-restricted-syntax": [
           "error",
           {
             "selector": "JSXOpeningElement[name.name='Column'] > JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.name=/^(flex|flexDirection)$/]",
@@ -363,7 +354,7 @@
     {
       "files": ["packages/kit/src/button.styles.ts", "packages/kit/src/control.styles.ts", "packages/kit/src/react-native/select.tsx"],
       "rules": {
-        "core/no-restricted-syntax": [
+        "no-restricted-syntax": [
           "error",
           {
             "selector": "JSXOpeningElement[name.name='Column'] > JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.name=/^(flex|flexDirection)$/]",
@@ -383,7 +374,7 @@
     {
       "files": ["packages/kit/src/react-native/card.tsx", "packages/kit/src/react-native/list-view.tsx"],
       "rules": {
-        "core/no-restricted-syntax": [
+        "no-restricted-syntax": [
           "error",
           {
             "selector": "JSXOpeningElement[name.name='Column'] > JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.name=/^(flex|flexDirection)$/]",

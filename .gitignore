@@ -8,6 +8,7 @@ apps/stage/public/wasm
 apps/stage/public/privy
 *.tgz
 *.log
+*.tsbuildinfo
 .env
 .env.*
 !.env.example

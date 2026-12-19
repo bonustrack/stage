@@ -218,9 +218,9 @@ describe('makeWatched', () => {
     expect(await watched.until((value) => value.name, 1000, 'late')).toBe('alice');
   });
 
-  test('rejects after the timeout or when the check throws', () => {
+  test('rejects after the timeout or when the check throws', async () => {
     const watched = makeWatched(0);
-    expect(watched.until((value) => value > 0, 5, 'too slow')).rejects.toThrow('too slow');
+    await expect(watched.until((value) => value > 0, 5, 'too slow')).rejects.toThrow('too slow');
     const failing = watched.until(
       (value) => {
         if (value === 2) throw new Error('broken');
@@ -230,6 +230,6 @@ describe('makeWatched', () => {
       'late',
     );
     watched.set(2);
-    expect(failing).rejects.toThrow('broken');
+    await expect(failing).rejects.toThrow('broken');
   });
 });

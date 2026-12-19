@@ -8,9 +8,9 @@ check() {
   printf '::endgroup::\n'
 }
 
-check bun run fmt:check
+check bun run format:check
 check bun run lint
-check bun run check
+check bun run typecheck
 check bun run knip
 check bun run build
 check bun run test
