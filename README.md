@@ -32,7 +32,7 @@ packages/
               #   identity/names, wallet, accounts + zerodev, read-only APIs, x402)
   kit/        # @stage-labs/kit — design system: tokens, icons, theme contracts,
               #   and one React Native component family (renders on web via RNW)
-  config/     # @stage-labs/config — shared TS/knip presets, oxlint JS plugins + the stage CLI
+  config/     # @stage-labs/config — shared TS/knip presets, lint JS plugins + the stage CLI
 ```
 
 Each workspace has its own README with details; `CLAUDE.md` is the
@@ -40,7 +40,7 @@ architecture guide.
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) `1.4.4` (pinned via the `packageManager` field) — the only package manager
+- [Bun](https://bun.sh) `1.5.0` (pinned via the `packageManager` field) — the only package manager
 - Node.js `>= 22` (per the `engines` field)
 
 ## Install
@@ -57,21 +57,23 @@ Run from the repo root:
 bun run build       # bun run --workspaces --if-present build (only the desktop shell has one)
 bun run test        # bun test --parallel: every test file in the repo, one run
 bun run test:changed  # only the test files affected by changes since origin/main
-bun check           # stage check (bun check per workspace)
-bun run lint        # stage lint (oxlint with type-aware rules over the whole repo)
-bun run lint:fix    # stage lint --fix
-bun run lint:changed  # lint only the files changed since the upstream branch
-bun fmt             # stage fmt (bun fmt with bunfig.toml [fmt])
-bun fmt --check     # fail when a file needs formatting (the first CI gate)
+bun run typecheck   # bun check: every project the root tsconfig.json references
+bun run lint        # bun lint with type-aware rules over the whole repo
+bun run lint:fix    # bun lint --fix
+bun run lint:changed  # lint only the files that differ from the default branch
+bun run format      # bun fmt with bunfig.toml [fmt]
+bun run format:check  # fail when a file needs formatting (the first CI gate)
 bun run knip        # unused files / deps / exports
 ```
 
-`stage lint` runs `oxlint --type-aware` with the root `.oxlintrc.json`: the
-type-aware rules run through `oxlint-tsgolint`, and the rules oxlint does not
-have natively (no comments, no em dash, `stage/*`, `no-restricted-syntax`)
-run as JS plugins; quotes are left to `bun fmt`. `import/no-cycle` fails on circular imports. It skips git-ignored files. `stage lint <paths>`
-lints only those paths. CI always runs the full lint, because a type change in
-one file can create findings in another.
+Lint, format, typecheck and test are Bun built-ins, so `bun lint`, `bun fmt`,
+`bun check` and `bun test` work directly too. `bun lint` reads the root
+`.oxlintrc.json` and reports what oxlint would, with the type-aware rules on
+Bun's own checker; the rules Bun does not have natively (no comments, no em
+dash, `stage/*`) run as JS plugins, and quotes are left to `bun fmt`.
+`import/no-cycle` fails on circular imports. It skips git-ignored files.
+`bun lint <paths>` lints only those paths. CI always runs the full lint, because
+a type change in one file can create findings in another.
 
 `stage/no-custom-font-size` requires named Kit font sizes in Stage's `app`,
 `components`, `lib`, `modules` and `platform` JS/TS source. It checks object and
@@ -161,8 +163,8 @@ restored if a later attachment fails.
 
 CI runs on every push to `main` and on pull requests (`.github/workflows/ci.yml`).
 The gates, in
-order, are: **format → lint → check → knip → build → test**, all on Bun
-`1.4.4` with a frozen lockfile.
+order, are: **format → lint → typecheck → knip → build → test**, all on Bun
+`1.5.0` with a frozen lockfile.
 
 ## License
 
