@@ -108,7 +108,7 @@ function changedFiles() {
   return [...files].filter((file) => LINTABLE.test(file) && existsSync(resolve(cwd, file)));
 }
 
-function oxlintTargets(paths, files) {
+function lintTargets(paths, files) {
   if (files) return [...files, '--no-error-on-unmatched-pattern'];
   return paths.length > 0 ? [] : ['.'];
 }
@@ -126,7 +126,10 @@ async function cmdLint(argv) {
     process.stderr.write(`stage lint: no .oxlintrc.json found in ${cwd}\n`);
     return 1;
   }
-  return run(localBin('oxlint'), ['--type-aware', ...oxlintTargets(paths, files), ...rest]);
+  const targets = lintTargets(paths, files);
+  const oxlint = findLocalBin('oxlint');
+  if (oxlint) return run(oxlint, ['--type-aware', ...targets, ...rest]);
+  return run('bun', ['lint', '--no-script', '--type-aware', ...targets, ...rest]);
 }
 
 function cmdFmt(argv) {
