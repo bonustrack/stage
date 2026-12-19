@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "apps/stage" },
+    { "path": "apps/proxy" },
+    { "path": "apps/dispatch" },
+    { "path": "apps/stage/desktop" },
+    { "path": "packages/client" },
+    { "path": "packages/kit" }
+  ]
+}

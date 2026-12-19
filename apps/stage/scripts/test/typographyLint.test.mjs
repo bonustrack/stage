@@ -111,7 +111,7 @@ function lintFixtures(root) {
   config.jsPlugins = config.jsPlugins.map((plugin) => require.resolve(plugin));
   config.options.typeAware = false;
   writeFileSync(join(root, '.oxlintrc.json'), JSON.stringify(config));
-  const result = spawnSync(join(ROOT, 'node_modules/.bin/oxlint'), ['--format', 'json', '.'], {
+  const result = spawnSync(process.execPath, ['lint', '--no-script', '--format', 'json', '.'], {
     cwd: root,
     encoding: 'utf8',
     timeout: 10000,

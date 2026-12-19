@@ -9,29 +9,32 @@
     "url": "git+https://github.com/bonustrack/stage.git"
   },
   "type": "module",
-  "workspaces": [
-    "packages/*",
-    "apps/*",
-    "apps/stage/desktop"
-  ],
+  "workspaces": {
+    "packages": [
+      "packages/*",
+      "apps/*",
+      "apps/stage/desktop"
+    ],
+    "catalog": {
+      "@cloudflare/workers-types": "^4.20250601.0",
+      "wrangler": "^4.100.0"
+    }
+  },
   "scripts": {
     "build": "bun run --workspaces --if-present build",
     "test": "bun test --parallel",
     "test:changed": "bun test --parallel --changed=origin/main",
-    "lint": "stage lint",
-    "lint:fix": "stage lint --fix",
-    "lint:changed": "stage lint --changed",
-    "fmt": "stage fmt",
-    "fmt:check": "stage fmt --check",
-    "knip": "stage knip",
-    "check": "stage check"
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
+    "lint:changed": "bun lint --changed",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "typecheck": "bun check",
+    "knip": "stage knip"
   },
   "devDependencies": {
     "@stage-labs/config": "workspace:*",
-    "eslint": "^10.3.0",
     "knip": "^6.15.0",
-    "oxlint": "1.86.0",
-    "oxlint-tsgolint": "7.0.2003",
     "typescript": "~5.9.2"
   },
   "trustedDependencies": [
@@ -40,7 +43,7 @@
   "overrides": {
     "viem": "2.57.8"
   },
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=22"
   },

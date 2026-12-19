@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
@@ -139,7 +139,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
@@ -211,7 +211,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         if: steps.apple.outputs.ready == 'true'
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
       - uses: expo/expo-github-action@v8
         if: steps.apple.outputs.ready == 'true'
         with:
@@ -259,7 +259,7 @@ jobs:
     steps:
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
       - uses: actions/download-artifact@v4
         with:
           name: android-apk
