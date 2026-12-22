@@ -1,5 +1,12 @@
-export type ToolResult =
-  { status: 'denied' | 'invalid' | 'needs-person' | 'requested' | 'stale' } | { status: 'ready'; revision: number; actions: string[] };
+export interface ToolResult {
+  status: 'denied' | 'invalid' | 'needs-person' | 'stale' | 'ready' | 'committed' | 'unchanged' | 'pending' | 'completed' | 'not-applied';
+  revision?: number;
+  actions?: string[];
+  components?: object[];
+  results?: ToolResult[];
+  more?: number;
+  state?: object;
+}
 
 interface Execution {
   signal?: AbortSignal;
@@ -25,7 +32,15 @@ export function inputSchema(value?: object): object {
 
 const outputSchema = {
   type: 'object',
-  properties: { status: { type: 'string' }, revision: { type: 'integer' }, actions: { type: 'array', items: { type: 'string' } } },
+  properties: {
+    status: { type: 'string' },
+    revision: { type: 'integer' },
+    actions: { type: 'array', items: { type: 'string' } },
+    components: { type: 'array', items: { type: 'object' } },
+    results: { type: 'array', items: { type: 'object' } },
+    more: { type: 'integer' },
+    state: { type: 'object' },
+  },
   required: ['status'],
   additionalProperties: false,
 };

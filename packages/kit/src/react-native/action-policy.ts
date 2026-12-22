@@ -1,9 +1,11 @@
+import { alertDialog } from '@ui-sdk/core/dialog';
+import { applyAttrs, attrs } from '@ui-sdk/core/renderer';
 import { withSource } from '@ui-sdk/core/observe';
 import type { KitAction } from './interaction.types';
 import type { ToolResult } from './webmcp';
 
 const blocked =
-  '[hidden], [inert], [data-agent-hidden], [data-agent-secret], [aria-hidden="true"], [aria-disabled="true"], [aria-busy="true"]';
+  '[hidden], [inert], [data-agent-hidden], [data-agent-secret]:not([data-agent-secret="kit-text"]), [aria-hidden="true"], [aria-disabled="true"], [aria-busy="true"]';
 const privateControl = '[type="password" i], [autocomplete*="password" i], [autocomplete*="one-time-code" i], [autocomplete*="cc-" i]';
 const personOnly = `a[href], [data-agent-confirm], [role="alertdialog"], ${privateControl}`;
 
@@ -11,7 +13,9 @@ export function available(element: HTMLElement): boolean {
   if (!element.isConnected || element.closest(blocked) || element.matches(':disabled, [readonly], [aria-readonly="true"]')) return false;
   if (typeof element.checkVisibility === 'function' && !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
     return false;
-  const modal = element.ownerDocument.querySelector('[aria-modal="true"], dialog[open]:not([data-kit-approval])');
+  const modal =
+    element.ownerDocument.querySelector(':modal:not([data-kit-approval])') ??
+    element.ownerDocument.querySelector('[aria-modal="true"]:not([data-kit-approval])');
   return !modal || modal.contains(element);
 }
 
@@ -47,16 +51,23 @@ const prompts = new WeakSet<Document>();
 function approve(doc: Document, text: string, signals: AbortSignal[]): Promise<boolean> {
   const dialog = doc.createElement('dialog');
   if (typeof dialog.showModal !== 'function' || prompts.has(doc)) return Promise.resolve(false);
+  const review = alertDialog({ id: 'kit-approval', open: true });
+  const title = doc.createElement('strong');
+  title.textContent = 'Review agent request';
+  applyAttrs(title, attrs(review.part('title')));
   const question = doc.createElement('p');
+  applyAttrs(question, attrs(review.part('description')));
   question.textContent = text;
   const cancel = doc.createElement('button');
   cancel.textContent = 'Cancel';
   cancel.autofocus = true;
   const allow = doc.createElement('button');
   allow.textContent = 'Allow once';
+  applyAttrs(dialog, attrs(review.part('content', { inline: true })));
+  dialog.setAttribute('aria-describedby', question.id);
   dialog.dataset.kitApproval = '';
   dialog.dataset.agentHidden = '';
-  dialog.append(question, cancel, allow);
+  dialog.append(title, question, cancel, allow);
   prompts.add(doc);
   const cleanup = new AbortController();
   const { signal } = cleanup;
@@ -70,7 +81,13 @@ function approve(doc: Document, text: string, signals: AbortSignal[]): Promise<b
     });
     dialog.oncancel = dialog.onclose = cancel.onclick = deny;
     allow.onclick = (event) => {
-      resolve(event.isTrusted && dialog.open && doc.defaultView?.navigator.userActivation?.isActive !== false);
+      resolve(
+        event.isTrusted &&
+          dialog.open &&
+          doc.defaultView?.navigator.userActivation?.isActive === true &&
+          doc.visibilityState === 'visible' &&
+          doc.hasFocus(),
+      );
     };
     for (const source of signals) source.addEventListener('abort', deny, { signal });
     doc.addEventListener('visibilitychange', deny, { signal });
@@ -82,6 +99,7 @@ function approve(doc: Document, text: string, signals: AbortSignal[]): Promise<b
     prompts.delete(doc);
     dialog.close();
     dialog.remove();
+    review.destroy();
   });
 }
 
@@ -93,11 +111,23 @@ interface Request {
   current: () => boolean;
   inFrame: boolean;
   sharesModel?: boolean;
+  outcome?: (action: KitAction, value: unknown) => Promise<ToolResult>;
 }
 
 function manual({ action, element, inFrame, sharesModel }: Request): boolean {
   if (!action.run || sharesModel || (inFrame && !action.local) || element.closest(personOnly)) return true;
-  return action.name === 'activate' && !element.getAttribute('aria-label') && !element.textContent?.trim();
+  return sensitive(element, action.name);
+}
+
+function sensitive(element: HTMLElement, name: string): boolean {
+  const label = [element.getAttribute('aria-label'), element.getAttribute('title'), element.textContent].join(' ');
+  if (
+    /\b(approve|allow|authorize|confirm|delete|destroy|erase|transfer|send|pay|payment|sign|signature|revoke|remove|withdraw|purchase|buy|submit|publish|reset|disconnect|export)\b/i.test(
+      label,
+    )
+  )
+    return true;
+  return name === 'activate' && !label.trim();
 }
 
 function live({ current, signals, element }: Request): boolean {
@@ -122,6 +152,13 @@ function unchanged(request: Request, input: object, value: unknown, text: string
   );
 }
 
+async function perform({ action, outcome }: Request, value: unknown): Promise<ToolResult> {
+  const result = withSource('agent', () => action.run?.(value));
+  if (result instanceof Promise) await result;
+  if (outcome) return outcome(action, value);
+  return { status: result instanceof Promise ? 'completed' : 'pending' };
+}
+
 export async function invoke(request: Request, input: unknown): Promise<ToolResult> {
   const { action, signals, element } = request;
   try {
@@ -132,8 +169,7 @@ export async function invoke(request: Request, input: unknown): Promise<ToolResu
     const text = confirmation(request, value);
     if (!(await approve(element.ownerDocument, text, signals))) return { status: 'denied' };
     if (!unchanged(request, input, value, text)) return { status: 'stale' };
-    await withSource('agent', () => action.run?.(value));
-    return { status: 'requested' };
+    return await perform(request, value);
   } catch {
     return { status: 'denied' };
   }

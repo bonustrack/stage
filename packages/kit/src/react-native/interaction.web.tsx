@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import { available, invoke, validInput } from './action-policy';
 import type { FrameProps, KitAction } from './interaction.types';
+import { stageField } from './form-tool';
 import { behavior } from './control-behavior';
 import { bindActions } from './ui-sdk';
+import { discover, safeLabel, safeState, kitAgent } from './agent-registry';
 import { inputSchema, permitted, registerTool, type ToolResult } from './webmcp';
 
 interface Frame extends Omit<FrameProps, 'children' | 'owner'> {
@@ -87,9 +89,22 @@ function mountFrame(element: HTMLElement, frame: Frame) {
       if (lifetime.signal.aborted || !visible()) return Promise.resolve({ status: 'stale' });
       if (!permitted(view, origin)) return Promise.resolve({ status: 'denied' });
       if (!validInput(inspect, input)) return Promise.resolve({ status: 'invalid' });
-      return Promise.resolve({ status: 'ready', revision: frame.revision, actions: [...frame.actions] });
+      return kitAgent(element.ownerDocument, 'query', { within: name }).then((result) => ({
+        ...result,
+        revision: frame.revision,
+        actions: [...frame.actions],
+      }));
     };
-    const unbind = bindActions(element, name, 'frame', [inspect], (_, input) => execute(input));
+    const forget = discover(view, {
+      ref: name,
+      element,
+      component: 'frame',
+      actions: () => [inspect],
+      revision: () => frame.revision,
+      current: visible,
+      execute: (_, input) => execute(input),
+    });
+    const unbind = bindActions(element, name, 'frame', safeLabel('frame', element), [inspect], (_, input) => execute(input));
     void registerTool(
       view,
       {
@@ -103,6 +118,7 @@ function mountFrame(element: HTMLElement, frame: Frame) {
     );
     return () => {
       lifetime.abort();
+      forget();
       unbind();
     };
   });
@@ -111,10 +127,10 @@ function mountFrame(element: HTMLElement, frame: Frame) {
 export function InteractionFrame({ children, owner, revision, current, disabled, sharesModel }: FrameProps): React.ReactElement {
   const node = useRef<HTMLDivElement>(null);
   const id = useMemo(() => `f${handle()}`, [owner]);
-  const frame = useMemo(
-    () => ({ id, actions: new Set<string>(), revision, current, disabled, sharesModel }),
-    [id, revision, current, disabled, sharesModel],
-  );
+  const frame = useMemo(() => ({ id, actions: new Set<string>(), revision, current, disabled, sharesModel }), [id, disabled, sharesModel]);
+  useLayoutEffect(() => {
+    Object.assign(frame, { revision, current });
+  }, [frame, revision, current]);
   useLayoutEffect(() => {
     return node.current ? mountFrame(node.current, frame) : undefined;
   }, [frame]);
@@ -132,6 +148,46 @@ interface Control {
   family: string;
   actions: KitAction[];
   frame: Frame | null;
+  subscribers: Set<() => void>;
+}
+
+async function settle(control: Control, action: KitAction, value: unknown) {
+  if (action.read && action.read() !== value && control.actions.includes(action)) {
+    await new Promise<void>((resolve) => {
+      const finish = () => {
+        clearTimeout(timeout);
+        control.subscribers.delete(finish);
+        resolve();
+      };
+      const timeout = setTimeout(finish, 400);
+      control.subscribers.add(finish);
+    });
+  } else await new Promise<void>((resolve) => setTimeout(resolve, 0));
+}
+
+function selection(state: Record<string, boolean | number>) {
+  return state.pressed ?? state.checked ?? state.selected;
+}
+
+function selectionOutcome(action: KitAction, state: Record<string, boolean | number>, before: boolean | number | undefined): ToolResult {
+  const after = selection(state);
+  if (!['select', 'pick'].includes(action.name) || typeof after !== 'boolean' || typeof before !== 'boolean')
+    return { status: 'pending', state };
+  if (before !== after) return { status: 'committed', state };
+  return { status: after ? 'unchanged' : 'not-applied', state };
+}
+
+async function outcome(control: Control, action: KitAction, value: unknown, before: boolean | number | undefined): Promise<ToolResult> {
+  await settle(control, action, value);
+  const { element, family } = control;
+  if (!available(element)) return { status: 'pending' };
+  const state = safeState(element, family, control.actions);
+  if (action.read) {
+    const after = control.actions.find((item) => item.name === action.name)?.read?.();
+    if (after !== value) return { status: 'not-applied', state };
+    return { status: after === action.read() ? 'unchanged' : 'committed', state };
+  }
+  return selectionOutcome(action, state, before);
 }
 
 function connect(control: Control, view: Window) {
@@ -142,21 +198,38 @@ function connect(control: Control, view: Window) {
   const call = (name: string, input: unknown, signal?: AbortSignal): Promise<ToolResult> => {
     const actions = control.actions;
     const action = actions.find((item) => item.name === name);
+    const revision = frame?.revision;
     if (!action) return Promise.resolve({ status: 'stale' });
+    const before = selection(safeState(element, family, actions));
     return invoke(
       {
         family,
         element,
         action,
         signals: signal ? [lifetime.signal, signal] : [lifetime.signal],
-        current: () => actions === control.actions && permitted(view, origin) && (frame?.current() ?? true),
+        current: () => actions === control.actions && revision === frame?.revision && permitted(view, origin) && (frame?.current() ?? true),
         inFrame: frame !== null,
         sharesModel: frame?.sharesModel,
+        outcome: (applied, value) => outcome(control, applied, value, before),
       },
       input,
     );
   };
-  const unbind = bindActions(element, id, family, control.actions, call);
+  const forget = discover(view, {
+    ref: id,
+    element,
+    component: family,
+    parent: frame ? `kit_frame_${frame.id}` : undefined,
+    actions: () => control.actions,
+    current: () => !lifetime.signal.aborted && available(element) && (frame?.current() ?? true),
+    execute: call,
+  });
+  const unbind = bindActions(element, id, family, safeLabel(family, element), control.actions, call);
+  const edit = control.actions.find(({ name }) => name === 'setValue');
+  const removeForm =
+    edit?.value?.type === 'string' && !frame?.sharesModel
+      ? stageField(view, id, safeLabel(family, element), edit.value.maxLength ?? 1024, (input) => call('setValue', input))
+      : undefined;
   const tools = control.actions.map((action) => {
     const name = `${id}_${action.name}`;
     const registration = new AbortController();
@@ -164,7 +237,7 @@ function connect(control: Control, view: Window) {
       view,
       {
         name,
-        description: `${action.name} on a Kit ${family}. Requires a person.`,
+        description: `${action.name} on ${safeLabel(family, element)} (${family}). Requires a person.`,
         readOnly: false,
         inputSchema: inputSchema(action.value),
         execute: (input, options) => call(action.name, input, options?.signal),
@@ -180,6 +253,8 @@ function connect(control: Control, view: Window) {
   });
   return () => {
     lifetime.abort();
+    forget();
+    removeForm?.();
     for (const remove of tools) remove();
     unbind();
   };
@@ -221,11 +296,12 @@ export function useActions<T>(family: string, actions: KitAction[], ref?: Ref<T>
     if (previous && same(previous, element, frame, family, signature)) {
       previous.control.actions = actions;
       previous.sync();
+      for (const notify of previous.control.subscribers) notify();
       return;
     }
     disconnect();
     if (!element || !actions.length || frame?.disabled) return;
-    const control = { frame, family, element, actions };
+    const control = { frame, family, element, actions, subscribers: new Set<() => void>() };
     const binding = behavior(control, `kit-b${handle()}`);
     const hide = whileVisible(
       element,

@@ -26,7 +26,7 @@ function primitive(family: string, actions: KitAction[]) {
   });
 }
 
-export function bindActions(element: HTMLElement, id: string, family: string, actions: KitAction[], invoke: Call) {
+export function bindActions(element: HTMLElement, id: string, family: string, title: string, actions: KitAction[], invoke: Call) {
   const create = primitive(
     family,
     actions.map(({ name, value }) => ({ name, value })),
@@ -34,7 +34,7 @@ export function bindActions(element: HTMLElement, id: string, family: string, ac
   const instance = create({ id, invoke, visible: true });
   const label = element.ownerDocument.createElement('span');
   label.style.display = 'none';
-  label.textContent = id;
+  label.textContent = title;
   element.ownerDocument.body.append(label);
   const unlabel = bind(instance.part('label'), label);
   const unbind = bind(instance.part('target'), element);

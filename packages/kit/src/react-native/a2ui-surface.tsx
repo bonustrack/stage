@@ -87,7 +87,7 @@ export function A2uiSurface({
   const root = <A2uiNode key={version < 0 ? 'none' : 'root'} id={ROOT_ID} scope={ROOT_SCOPE} />;
   return (
     <SurfaceContext.Provider value={value}>
-      <InteractionFrame owner={client} sharesModel={surface.sendDataModel} revision={version} current={current} disabled={disabled}>
+      <InteractionFrame owner={surface} sharesModel={surface.sendDataModel} revision={version} current={current} disabled={disabled}>
         {hasSortableList(surface.components.values()) ? <SortableScope style={SORT_SCOPE}>{root}</SortableScope> : root}
       </InteractionFrame>
     </SurfaceContext.Provider>
