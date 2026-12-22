@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { runUiSdkChecks } from './browser-ui-sdk.mjs';
 
 const runner = await import(process.env.KIT_BROWSER ?? 'playwright');
 const browser = await (runner.launch ? runner.launch() : runner.chromium.launch());
@@ -387,6 +388,7 @@ try {
   await rejected();
   await navigation();
   await moreParts();
+  await runUiSdkChecks({ page, story, query, button });
   if (!trial) await noApi();
   assert.deepEqual(errors, []);
   console.log('Kit browser checks passed');

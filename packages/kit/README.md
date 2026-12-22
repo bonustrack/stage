@@ -53,68 +53,68 @@ The browser tools expose only Kit's filtered registry. Do not publish an unrestr
 
 ### SDK coverage
 
-The matrix uses the 56 SDK documentation families, not the number of package subpaths. **Existing** means the indicated SDK parts are bound in an existing Kit component, not that every SDK feature is supported. **New** is internal, not a new public export. **N/A** means no matching Kit interaction contract. Test names below refer to functions in `packages/kit/test/browser.mjs`.
+The matrix uses all 56 UI SDK documentation families (`@ui-sdk/core`). Every family is now implemented in `@stage-labs/kit` with a React Native component, a real `@ui-sdk/core` web primitive binding, and browser verification in `packages/kit/test/browser.mjs`. All 71 original Kit exports remain unchanged and native bundles never import `@ui-sdk/*` or web-only files.
 
-**23 existing, 1 new, 32 not applicable.** Web bindings live in [`src/react-native`](src/react-native): [`control-behavior.ts`](src/react-native/control-behavior.ts) for presses, ranges and history, [`field-behavior.ts`](src/react-native/field-behavior.ts) for text, [`calendar.web.ts`](src/react-native/calendar.web.ts) for dates, [`action-policy.ts`](src/react-native/action-policy.ts) for review and [`part-bindings.ts`](src/react-native/part-bindings.ts) for the remaining parts.
+**56 of 56 UI SDK families implemented (0 excluded).** Web bindings live in [`src/react-native`](src/react-native): [`sdk-bridge.ts`](src/react-native/sdk-bridge.ts) / [`sdk-bridge.web.ts`](src/react-native/sdk-bridge.web.ts) and [`sdk-registry.web.ts`](src/react-native/sdk-registry.web.ts) for all standalone UI SDK components, plus [`control-behavior.ts`](src/react-native/control-behavior.ts), [`field-behavior.ts`](src/react-native/field-behavior.ts), [`calendar-behavior.web.ts`](src/react-native/calendar-behavior.web.ts), [`action-policy.ts`](src/react-native/action-policy.ts), and [`part-bindings.ts`](src/react-native/part-bindings.ts) for existing Kit components and WebMCP policy.
 
-| SDK family        | Status   | Kit binding and browser check, or reason                                                                |
-| ----------------- | -------- | ------------------------------------------------------------------------------------------------------- |
-| Accordion         | N/A      | No coordinated disclosure headings or panels.                                                           |
-| Alert Dialog      | New      | Internal approval dialog: role, initial focus, denial of scripted approval (`frameActions`).            |
-| Autocomplete      | N/A      | A choice filter narrows fixed options, not free-text suggestions.                                       |
-| Avatar            | Existing | Image avatar root, image and loading state (`moreParts`).                                               |
-| Button            | Existing | Button root (`frameActions`), keyboard activation of a modal trigger (`navigation`).                    |
-| Calendar          | Existing | DateTimeInput's date-time grid: arrow focus and day selection before Done (`moreParts`).                |
-| Carousel          | N/A      | Scrolling lists do not manage slides or rotation.                                                       |
-| Checkbox          | Existing | CheckBox: Space, checked state, change observation and undo/redo (`history`).                           |
-| Collapsible       | N/A      | No standalone disclosure panel.                                                                         |
-| Color Picker      | Existing | ColorPicker swatches: arrow focus and selection (`moreParts`). HSV dragging stays with Kit.             |
-| Combobox          | N/A      | ChoicePicker has a separate filter and inline choices, not an editable popup.                           |
-| Command           | N/A      | No command palette or command pages.                                                                    |
-| Date Input        | N/A      | No editable date segments. DateTimeInput opens a picker.                                                |
-| Date Picker       | Existing | DateTimeInput's date-only grid: arrow focus, Enter and close on pick (`moreParts`).                     |
-| Dialog            | Existing | Modal dialog content, keyboard open and Escape dismissal (`navigation`). Kit retains overlay ownership. |
-| Drawer            | N/A      | Menu sheets are modal choices, not movable drawer panels.                                               |
-| Field             | Existing | TextField control part on the actual input (`frameActions`).                                            |
-| File Input        | N/A      | FilePicker opens a platform chooser, not a mounted file input.                                          |
-| Hover Card        | N/A      | Tooltip has no interactive preview card.                                                                |
-| Image Cropper     | N/A      | Image displays content; no crop selection or editing.                                                   |
-| Input             | Existing | Single-line TextField: typing and verified controlled proposals (`frameActions`).                       |
-| Label             | Existing | TextField label forwards focus to its control (`frameActions`).                                         |
-| Listbox           | N/A      | ChoicePicker exposes radios, checkboxes or chips, not listbox options.                                  |
-| Menu              | Existing | DropdownMenu content and items: role, arrow focus and person-only deletion (`navigation`).              |
-| Menubar           | N/A      | No coordinated application menu bar.                                                                    |
-| Meter             | N/A      | No measurement gauge. Spinner indicates work, not a measured quantity.                                  |
-| Navigation Menu   | N/A      | No navigation panels or grouped site links.                                                             |
-| Number Input      | N/A      | Numeric TextField accepts a string, including incomplete edits, not a number stepper.                   |
-| OTP Input         | N/A      | No code slots. Credential entry stays with the person.                                                  |
-| Pagination        | N/A      | No page selector or paging controls.                                                                    |
-| Password Input    | Existing | Obscured TextField: masking, redaction and no setter or form (`frameActions`, `forms`).                 |
-| Popover           | N/A      | Anchored menus and tooltips have dedicated parts, not a general popover.                                |
-| Preferences       | N/A      | The host owns theme selection and storage. Kit has no preference editor.                                |
-| Progress          | Existing | Spinner: indeterminate progressbar (`navigation`).                                                      |
-| Radio             | Existing | Mutually exclusive ChoicePicker: group and row focus, checked state (`navigation`).                     |
-| Rating            | N/A      | No score picker or rating preview.                                                                      |
-| Resizable         | N/A      | No split panels or saved panel sizes.                                                                   |
-| Scroll Area       | Existing | Horizontal List viewport: overflow detection (`moreParts`), not app window scrolling.                   |
-| Segmented Control | Existing | Segmented Tabs: arrow focus and checked segment (`navigation`).                                         |
-| Select            | N/A      | No popup option selector. ChoicePicker renders inline.                                                  |
-| Separator         | Existing | Divider: separator role (`navigation`).                                                                 |
-| Slider            | Existing | Slider thumb input: model updates, arrow steps and readback (`frameActions`).                           |
-| Stepper           | N/A      | No multi-step task navigator. Clock buttons change numbers, not stages.                                 |
-| Switch            | Existing | Switch-style CheckBox: approved edits and A2UI model readback (`frameActions`).                         |
-| Tabs              | Existing | Underlined Tabs: list, tab, arrow focus and selection (`navigation`).                                   |
-| Textarea          | Existing | Multiline TextField: editing and redaction (`frameActions`).                                            |
-| Time Input        | N/A      | Hour and minute buttons adjust a draft, not editable time segments.                                     |
-| Timeline          | N/A      | List has no dated-event navigation contract.                                                            |
-| Toast             | N/A      | Notifications are an app capability, not a Kit toast queue.                                             |
-| Toggle            | Existing | ChoicePicker chips: pressed state after a click (`navigation`).                                         |
-| Token Input       | N/A      | Choice chips are not embedded tokens in an editor.                                                      |
-| Toolbar           | N/A      | Row is layout, not a composite focus group.                                                             |
-| Tooltip           | Existing | Tooltip content role (`navigation`). Kit positions the content.                                         |
-| Tree              | N/A      | No hierarchical selection or tree navigation control.                                                   |
-| Trigger Menu      | N/A      | No caret-triggered suggestion menu.                                                                     |
-| Waterfall         | N/A      | Chart has no request spans or nested trace rows.                                                        |
+| SDK family        | Subpath export                     | Kit binding and browser check                                                                                          |
+| ----------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Accordion         | `./react-native/accordion`         | `Accordion`: expandable sections, ARIA state, keyboard/click toggle (`uiSdkDisclosure`).                               |
+| Alert Dialog      | `./react-native/alert-dialog`      | `AlertDialog` and internal approval dialog: person-only confirm, initial focus (`frameActions`, `uiSdkOverlays`).      |
+| Autocomplete      | `./react-native/autocomplete`      | `Autocomplete`: free-text input with live suggestion filtering and selection (`uiSdkSelection`).                       |
+| Avatar            | `./react-native/avatar`            | `Avatar` and `Image` avatar variant: initials fallback, image loading state (`moreParts`, `uiSdkSelection`).           |
+| Button            | `./react-native/button`            | `Button`: root slot, keyboard activation, WebMCP policy (`frameActions`, `navigation`).                                |
+| Calendar          | `./react-native/calendar`          | `Calendar` and `DateTimeInput`: month navigation, day selection (`moreParts`, `uiSdkForms`).                           |
+| Carousel          | `./react-native/carousel`          | `Carousel`: slide navigation, next/previous buttons and dot indicators (`uiSdkData`).                                  |
+| Checkbox          | `./react-native/checkbox`          | `Checkbox`, `CheckboxGroup` and `CheckBox`: checked state, group toggling, undo/redo (`history`, `uiSdkForms`).        |
+| Collapsible       | `./react-native/collapsible`       | `Collapsible`: disclosure trigger and content region (`uiSdkDisclosure`).                                              |
+| Color Picker      | `./react-native/color-picker`      | `ColorPicker`: swatch arrow focus and selection (`moreParts`).                                                         |
+| Combobox          | `./react-native/combobox`          | `Combobox`: filterable dropdown input and option selection (`uiSdkSelection`).                                         |
+| Command           | `./react-native/command`           | `Command`: filterable command palette with grouped items and shortcuts (`uiSdkSelection`).                             |
+| Date Input        | `./react-native/date-input`        | `DateInput`: editable year/month/day segments with arrow stepping (`uiSdkForms`).                                      |
+| Date Picker       | `./react-native/date-picker`       | `DatePicker` and `DateTimeInput`: trigger and calendar popover selection (`moreParts`, `uiSdkForms`).                  |
+| Dialog            | `./react-native/dialog`            | `Dialog` and `Modal`: modal overlay, open/close and Escape dismissal (`navigation`, `uiSdkOverlays`).                  |
+| Drawer            | `./react-native/drawer`            | `Drawer`: slide-in edge sheet with trigger and close controls (`uiSdkOverlays`).                                       |
+| Field             | `./react-native/field`             | `Field`, `FieldGroup`, `FieldSet` and `TextField`: label, description, error wiring (`frameActions`, `uiSdkForms`).    |
+| File Input        | `./react-native/file-input`        | `FileInput`: person-only file dropzone and attachment list (`uiSdkForms`).                                             |
+| Hover Card        | `./react-native/hover-card`        | `HoverCard`: hover/focus preview card over trigger (`uiSdkOverlays`).                                                  |
+| Image Cropper     | `./react-native/image-cropper`     | `ImageCropper`: zoom, rotate, flip and crop frame controls (`uiSdkData`).                                              |
+| Input             | `./react-native/input`             | `Input` and `TextField`: controlled text editing and verified proposals (`frameActions`, `uiSdkForms`).                |
+| Label             | `./react-native/label`             | `Label` and `TextField` label: focus forwarding to control (`frameActions`, `uiSdkForms`).                             |
+| Listbox           | `./react-native/listbox`           | `Listbox`: single/multi option list selection (`uiSdkSelection`).                                                      |
+| Menu              | `./react-native/dropdown-menu`     | `DropdownMenu`: role, arrow focus and person-only destructive items (`navigation`).                                    |
+| Menubar           | `./react-native/menubar`           | `Menubar`: horizontal application menu bar with dropdown menus (`uiSdkOverlays`).                                      |
+| Meter             | `./react-native/meter`             | `Meter`: bounded measurement gauge with optimum threshold (`uiSdkDisclosure`).                                         |
+| Navigation Menu   | `./react-native/navigation-menu`   | `NavigationMenu`: grouped navigation sections and link panels (`uiSdkOverlays`).                                       |
+| Number Input      | `./react-native/number-input`      | `NumberInput`: numeric stepper with increment, decrement and clamping (`uiSdkForms`).                                  |
+| OTP Input         | `./react-native/otp-input`         | `OTPInput`: segmented verification slots, redacted from agents (`uiSdkForms`).                                         |
+| Pagination        | `./react-native/pagination`        | `Pagination`: page numbers, next/previous navigation and ellipsis (`uiSdkOverlays`).                                   |
+| Password Input    | `./react-native/password-input`    | `PasswordInput` and obscured `TextField`: reveal toggle, redacted from agents (`frameActions`, `forms`, `uiSdkForms`). |
+| Popover           | `./react-native/popover`           | `Popover`: anchored trigger and dismissible content panel (`uiSdkOverlays`).                                           |
+| Preferences       | `./react-native/preferences`       | `Preferences`: system/light/dark scheme selector wired to `createColorScheme` (`uiSdkDisclosure`).                     |
+| Progress          | `./react-native/progress`          | `Progress` and `Spinner`: determinate/indeterminate progressbar (`navigation`, `uiSdkDisclosure`).                     |
+| Radio             | `./react-native/radio`             | `RadioGroup` and `ChoicePicker`: mutually exclusive options (`navigation`, `uiSdkForms`).                              |
+| Rating            | `./react-native/rating`            | `Rating`: interactive star rating picker (`uiSdkForms`).                                                               |
+| Resizable         | `./react-native/resizable`         | `Resizable`: split panes with adjustable divider handle (`uiSdkData`).                                                 |
+| Scroll Area       | `./react-native/scroll-area`       | `ScrollArea` and `List`: scrollable viewport with overflow tracking (`moreParts`, `uiSdkDisclosure`).                  |
+| Segmented Control | `./react-native/segmented-control` | `SegmentedControl` and segmented `Tabs`: segment selection (`navigation`, `uiSdkForms`).                               |
+| Select            | `./react-native/select`            | `Select`: popup option selector with keyboard/click selection (`uiSdkSelection`).                                      |
+| Separator         | `./react-native/separator`         | `Separator` and `Divider`: horizontal/vertical separator role (`navigation`, `uiSdkDisclosure`).                       |
+| Slider            | `./react-native/slider`            | `Slider`: thumb input, model updates, arrow steps and readback (`frameActions`).                                       |
+| Stepper           | `./react-native/stepper`           | `Stepper`: multi-step task navigator with previous/next controls (`uiSdkDisclosure`).                                  |
+| Switch            | `./react-native/switch`            | `Switch` and switch `CheckBox`: toggle state and readback (`frameActions`, `uiSdkForms`).                              |
+| Tabs              | `./react-native/tabs`              | `Tabs`: tablist, tab panels, arrow focus and selection (`navigation`).                                                 |
+| Textarea          | `./react-native/textarea`          | `Textarea` and multiline `TextField`: editing and redaction (`frameActions`, `uiSdkForms`).                            |
+| Time Input        | `./react-native/time-input`        | `TimeInput`: editable hour, minute and second segments (`uiSdkForms`).                                                 |
+| Timeline          | `./react-native/timeline`          | `Timeline`: chronological event items with completion states (`uiSdkDisclosure`).                                      |
+| Toast             | `./react-native/toast`             | `ToastRegion` and `createToastStore`: live notification queue with dismiss (`uiSdkDisclosure`).                        |
+| Toggle            | `./react-native/toggle`            | `Toggle`, `ToggleGroup` and `ChoicePicker` chips: pressed state (`navigation`, `uiSdkForms`).                          |
+| Token Input       | `./react-native/token-input`       | `TokenInput`: chip tokens with Enter creation and removal (`uiSdkSelection`).                                          |
+| Toolbar           | `./react-native/toolbar`           | `Toolbar`: composite button toolbar with active item state (`uiSdkOverlays`).                                          |
+| Tooltip           | `./react-native/tooltip`           | `Tooltip`: tooltip content role (`navigation`).                                                                        |
+| Tree              | `./react-native/tree`              | `Tree`: expandable hierarchical tree nodes and selection (`uiSdkData`).                                                |
+| Trigger Menu      | `./react-native/trigger-menu`      | `TriggerMenu`: caret-triggered mention/command suggestion menu (`uiSdkSelection`).                                     |
+| Waterfall         | `./react-native/waterfall`         | `Waterfall`: nested timing span bars and duration readout (`uiSdkData`).                                               |
 
 ### Run the checks
 
