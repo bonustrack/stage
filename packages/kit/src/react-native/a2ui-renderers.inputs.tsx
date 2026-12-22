@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { isEventAction } from '../a2ui/protocol';
 import { failingChecks } from './a2ui-props';
+import { localToggles } from './field-actions';
 import { useModalClose } from './modal';
 import { CheckBox } from './check-box';
 import { ChoicePicker, type ChoiceOption } from './choice-picker';
@@ -65,7 +66,7 @@ function A2uiTextField({ ctx }: { ctx: RenderContext }): React.ReactElement {
       pill={asBoolean(p.pill)}
       hint={asOptionalString(p.hint)}
       onChangeText={binding.set}
-      onSubmit={() => {
+      onSubmit={ctx.instance.action === undefined ? undefined : () => {
         if (!failingChecks(ctx.checks)) act();
       }}
     />
@@ -77,15 +78,17 @@ const textFieldRenderer = (ctx: RenderContext): ReactNode => <A2uiTextField ctx=
 function A2uiCheckBox({ ctx }: { ctx: RenderContext }): React.ReactElement {
   const binding = ctx.binding<boolean>('value');
   const act = useA2uiAction(ctx);
+  const change = (next: boolean) => {
+    binding.set(next);
+    if (ctx.instance.action !== undefined) act();
+  };
+  if (ctx.instance.action === undefined) localToggles.add(change);
   return (
     <CheckBox
       {...fieldProps(ctx)}
       value={asBoolean(binding.value) ?? false}
       displayStyle={asEnum(ctx.props.displayStyle, ['checkbox', 'switch'])}
-      onChange={(next) => {
-        binding.set(next);
-        if (ctx.instance.action !== undefined) act();
-      }}
+      onChange={change}
     />
   );
 }

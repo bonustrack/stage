@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text as RNText, View, type ViewStyle } from 'react-native';
+import { Text as RNText, View, type ViewStyle } from 'react-native';
 import type { ValidationResult } from '../a2ui/protocol';
 import { styleList } from '../control.styles';
 import { FONT_SIZE, fontName } from '../tokens';
@@ -9,6 +9,9 @@ import { WithChecks } from './control-trigger';
 import { TextField } from './text-field';
 import { useKitScheme } from './theme-context';
 import { loadKitFonts } from './fonts.load';
+import { localTarget } from './press-target';
+
+const Pressable = localTarget('choice', 'select');
 
 loadKitFonts();
 

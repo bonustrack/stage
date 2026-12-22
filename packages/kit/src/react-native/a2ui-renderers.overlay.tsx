@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Modal as NativeModal, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Modal as NativeModal, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { JsonValue } from '../a2ui/protocol';
 import type { SortRect } from '../sortable';
 import { asBoolean, asEnum, asOptionalString, asString, colorOf, commonProps, iconNameOf, type RenderContext } from './a2ui-context';
@@ -12,6 +12,11 @@ import { Modal } from './modal';
 import { BodyLayer } from './body-layer';
 import { Tooltip, TOOLTIP } from './tooltip';
 import { TriggerContext } from './trigger-context';
+import { localTarget, pressTarget } from './press-target';
+
+const Dismiss = localTarget('menu', 'dismiss');
+const ContextPress = pressTarget('menu', 'hold');
+const Open = localTarget('menu', 'open');
 
 const TIP_WIDTH = 280;
 const MENU_GAP = 4;
@@ -173,7 +178,7 @@ function MenuPanel({ ctx, anchor, onClose }: { ctx: RenderContext; anchor: SortR
         ];
   return (
     <NativeModal transparent visible={anchor !== null} animationType="none" statusBarTranslucent onRequestClose={onClose}>
-      <Pressable accessibilityLabel="Close menu" style={StyleSheet.absoluteFill} onPress={onClose} />
+      <Dismiss accessibilityLabel="Close menu" style={StyleSheet.absoluteFill} onPress={onClose} />
       {place === null ? null : (
         <View style={place}>
           <MenuRows ctx={ctx} onClose={onClose} />
@@ -195,7 +200,7 @@ function ContextTrigger({ ctx, onOpen }: { ctx: RenderContext; onOpen: (rect: So
         },
   );
   return (
-    <Pressable
+    <ContextPress
       accessibilityRole="none"
       disabled={ctx.disabled}
       onLongPress={(event) => {
@@ -204,7 +209,7 @@ function ContextTrigger({ ctx, onOpen }: { ctx: RenderContext; onOpen: (rect: So
       {...rightClick}
     >
       {ctx.child(ctx.props.trigger)}
-    </Pressable>
+    </ContextPress>
   );
 }
 
@@ -220,7 +225,7 @@ function A2uiDropdownMenu({ ctx }: { ctx: RenderContext }): React.ReactElement {
       {contextMenu ? (
         <ContextTrigger ctx={ctx} onOpen={setAnchor} />
       ) : (
-        <Pressable
+        <Open
           ref={trigger}
           accessibilityRole={ctx.childComponent(ctx.props.trigger) === 'Button' ? 'none' : 'button'}
           {...accessibilityProps(ctx.accessibility)}
@@ -228,7 +233,7 @@ function A2uiDropdownMenu({ ctx }: { ctx: RenderContext }): React.ReactElement {
           onPress={open}
         >
           <TriggerContext.Provider value={open}>{ctx.child(ctx.props.trigger)}</TriggerContext.Provider>
-        </Pressable>
+        </Open>
       )}
       <MenuPanel
         ctx={ctx}

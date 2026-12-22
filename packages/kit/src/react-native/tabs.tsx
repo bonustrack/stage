@@ -1,10 +1,13 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
+import { Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
 import { surfaceColor } from '../layout';
 import { FONT_SIZE, RADIUS_SCALE, fontName, kitPalette, type Scheme } from '../tokens';
 import { accessibilityProps, weightStyle, type A2uiCommonProps } from './a2ui-props';
 import { Icon, type IconName } from './icon';
 import { useKitPalette, useKitScheme } from './theme-context';
+import { localTarget } from './press-target';
+
+const Pressable = localTarget('tabs', 'select');
 
 export type TabsVariant = 'segmented' | 'underline';
 

@@ -8,6 +8,21 @@
 
 Style logic lives in framework-free core modules (`text.styles.ts`, `button.styles.ts`, `control.styles.ts`, `layout.ts`); components target React Native via peer dependencies and render on every platform, web included.
 
+## Web interactions
+
+Kit uses [UI SDK](https://ui-sdk.dev/docs) on web. Resolve `.web.tsx` before `.tsx` and `.web.ts` before `.ts`, as Metro and this gallery do. The native defaults forward refs without importing the SDK or touching the DOM. The framework-free A2UI client and all public imports are unchanged.
+
+Interactive Kit elements bind custom `kit-*` primitives through `@ui-sdk/core/renderer`. A host using `createAgent` from `@ui-sdk/core/agent` can discover them with `snapshot()` and `query()`. Share the pinned core instance with Kit. The host supplies its own `allow` policy for `act`; this never substitutes for the person's approval. Kit uses opaque labels rather than copying potentially private DOM text into agent results. It does not install an agent, a model, history, a polyfill or the SDK's three aggregate browser tools.
+
+On secure top-level pages, Kit automatically registers individual WebMCP tools. It prefers `window.toolManager` with draft `naturalLanguageProperties`, otherwise `document.modelContext` with flat Chrome descriptors. No API is required for ordinary interaction. Tool names are ephemeral: look them up again after a surface revision, tab change, popup or navigation.
+
+- `kit_frame_<frame>` takes `{}` and returns `{ status: 'ready', revision, actions }` for one displayed `A2uiSurface`, including one with no actions. `actions` contains only registered names, not component IDs, labels, data model values, URLs or the message.
+- `kit_<frame>_<control>_<action>` and `kit_<control>_<action>` address one rendered target. Call with `{}` unless the schema asks for `{ value }`. Examples: `setChecked` takes a boolean, `setValue` takes a bounded string or slider number, `inspect` takes a chart index, and media seek and HSV channels use fractions from 0 to 1. Choice options, menu items, tabs, calendar cells, sortable directions and swipes have separate targets or actions.
+- For writes, Kit validates input and asks for one trusted human approval outside SDK discovery. It checks visibility, lifetime and the target again before calling the owner. `requested` means the callback was requested, not that controlled state was committed or a message delivered. An SDK action can report pending. `invalid`, `denied` and `stale` never grant permission to retry automatically.
+- `needs-person` means use the actual control. This applies to links, credential entry, text submission, gesture-dependent handlers, capture, fullscreen and frame dispatch. In particular, no tool fakes a responder event to select a chat host or engages a node. A frame that shares its data model requires a person even for edits. File selection remains on its visible trigger, not the null-rendering `FilePicker`. Custom renderers participate through their Kit controls, not arbitrary DOM callbacks.
+
+Mark private web subtrees `data-agent-hidden` or `data-agent-secret` to exclude Kit targets, and `data-agent-confirm` for human-only interaction. Never pass secrets in agent arguments. Hosts remain responsible for authorization and for what their own callbacks send. Passive presentation and SDK families without a Kit control do not introduce new components or tools.
+
 ## Design north star: A2UI first, ChatKit for the extras
 
 **Kit's components are the [A2UI v1.0 basic catalog](https://a2ui.org/specification/v1.0-a2ui/).** Every basic catalog component exists under its A2UI name with its A2UI props, literal unions and defaults. Where A2UI is silent, Kit adds extras that keep the names of [OpenAI ChatKit](https://openai.github.io/chatkit-js/) (`size`, `color`, `pill`, `block`, `ThemeOption`, ...). Rules:

@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type ViewStyle } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import { Button } from './button';
 import { Text, type TextSizeToken } from './text';
 import { BLOCK_RADIUS_DEFAULT, schemePalette } from '../tokens';
 import { accessibilityProps, weightStyle, type A2uiCommonProps } from './a2ui-props';
 import { useKitScheme } from './theme-context';
+import { pressTarget } from './press-target';
+
+const Pressable = pressTarget('card', 'activate');
 
 export type CardSize = 'sm' | 'md' | 'lg';
 

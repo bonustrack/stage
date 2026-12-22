@@ -3,6 +3,22 @@ import { useVideoPlayer, VideoView, type VideoPlayer as ExpoVideoPlayer } from '
 import { Image, Platform, View } from 'react-native';
 import { BLOCK_RADIUS_DEFAULT } from '../tokens';
 import { accessibilityProps, weightStyle, type A2uiCommonProps } from './a2ui-props';
+import { useActions } from './interaction';
+import type { KitAction } from './interaction.types';
+
+function videoActions(player: ExpoVideoPlayer): KitAction[] {
+  return [
+    { name: 'toggle', run: () => {
+      if (player.playing) player.pause();
+      else player.play();
+    } },
+    { name: 'seek', value: { type: 'number', minimum: 0, maximum: 1 }, accepts: () => Number.isFinite(player.duration) && player.duration > 0,
+      run: (fraction) => {
+        if (typeof fraction === 'number') player.currentTime = fraction * player.duration;
+      } },
+    { name: 'fullscreen' },
+  ];
+}
 
 export type VideoFit = 'contain' | 'cover';
 
@@ -121,6 +137,7 @@ export function Video(props: VideoProps): React.ReactElement {
   } = props;
   const player = useVideoPlayer({ uri: url });
   const frame = useRef<View>(null);
+  const target = useActions<View>('video', controls ? videoActions(player) : [], frame);
   const [fullscreen, setFullscreen] = useState(false);
   const showPoster = usePosterVisible(player, posterUrl);
   useWebPoster(frame, posterUrl);
@@ -128,7 +145,7 @@ export function Video(props: VideoProps): React.ReactElement {
 
   return (
     <View
-      ref={frame}
+      ref={target}
       {...accessibilityProps(accessibility)}
       style={{ width: '100%', borderRadius: BLOCK_RADIUS_DEFAULT, overflow: 'hidden', backgroundColor: background, ...weightStyle(weight) }}
     >

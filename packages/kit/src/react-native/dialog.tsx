@@ -5,6 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { resolveBoxRadius, resolveOptionalColor, type Color, type RadiusValue, type Scheme } from '../tokens';
 import { spacingEntries, type SpacingValue } from '../layout';
 import { useKitScheme } from './theme-context';
+import { localTarget } from './press-target';
+
+const Dismiss = localTarget('dialog', 'dismiss');
 
 export type DialogSide = 'center' | 'bottom' | 'end';
 
@@ -150,7 +153,7 @@ export function Dialog(props: DialogProps): ReactNode {
       ]}
     >
       {backdrop ? (
-        <Pressable accessible={false} focusable={false} onPress={close} style={[StyleSheet.absoluteFill, NO_FOCUS_RING]} />
+        <Dismiss accessible={false} focusable={false} onPress={close} style={[StyleSheet.absoluteFill, NO_FOCUS_RING]} />
       ) : null}
       <Panel props={props} scheme={scheme} insetBottom={insets.bottom} content={children} />
     </KeyboardAvoidingView>

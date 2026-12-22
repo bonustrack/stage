@@ -10,6 +10,7 @@ import { IconArrowLeft } from '@central-icons-react-native/round-outlined-radius
 import { IconCheckmark1 } from '@central-icons-react-native/round-outlined-radius-1-stroke-2/IconCheckmark1';
 import { IconCrossMedium } from '@central-icons-react-native/round-outlined-radius-1-stroke-2/IconCrossMedium';
 import { IconMicrophone } from '@central-icons-react-native/round-outlined-radius-1-stroke-2/IconMicrophone';
+import { useActions } from './interaction';
 
 export const SLIDE_CANCEL_THRESHOLD_PX = 80;
 
@@ -198,8 +199,9 @@ function MicView({
   panHandlers: ReturnType<typeof PanResponder.create>['panHandlers'];
 }): React.ReactElement {
   const [hovered, setHovered] = useState(false);
+  const target = useActions<React.ComponentRef<typeof Animated.View>>('recording', recording ? [] : [{ name: 'start' }]);
   return (
-    <Animated.View
+    <Animated.View ref={target}
       {...panHandlers}
       onPointerEnter={() => {
         setHovered(true);

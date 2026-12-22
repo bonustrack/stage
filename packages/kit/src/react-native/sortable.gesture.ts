@@ -40,7 +40,7 @@ export function useKeyboard(list: ListContextValue, itemId: string, node: () => 
   }, [list, itemId, node, preview, enabled]);
 }
 
-function accessibilityActions(list: ListContextValue): { name: SortStep; label: string }[] {
+export function accessibilityActions(list: ListContextValue): { name: SortStep; label: string }[] {
   const along = list.direction === 'vertical' ? ['Move up', 'Move down'] : ['Move left', 'Move right'];
   const base: { name: SortStep; label: string }[] = [
     { name: 'backward', label: along[0] ?? '' },

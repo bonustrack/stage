@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { View, type TextStyle, type ViewStyle } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS } from 'react-native-reanimated';
+import { useActions } from './interaction';
 
 export type SwipeDir = 'left' | 'right' | 'up' | 'down';
 
@@ -31,6 +32,15 @@ function pickDirection(dx: number, dy: number): SwipeDir | undefined {
 export function GesturePressable(props: GesturePressableProps): React.ReactElement {
   const { children, onPress, onLongPress, onSwipe, hitSlop } = props;
 
+  const actions = [];
+  if (onPress) actions.push({ name: 'activate' });
+  if (onLongPress) actions.push({ name: 'hold', run: onLongPress });
+  if (onSwipe) {
+    for (const direction of ['left', 'right', 'up', 'down'] as const) {
+      actions.push({ name: `swipe_${direction}`, run: () => { onSwipe(direction); } });
+    }
+  }
+  const target = useActions<View>('gesture', actions);
   const gesture = useMemo(() => {
     const touchAction = onSwipe ? 'none' : 'manipulation';
     const tap = Gesture.Tap().onEnd((e, success) => {
@@ -53,7 +63,7 @@ export function GesturePressable(props: GesturePressableProps): React.ReactEleme
 
   return (
     <GestureDetector gesture={gesture}>
-      <View hitSlop={hitSlop} style={onPress !== undefined || onLongPress !== undefined ? TAPPABLE : undefined}>
+      <View ref={target} hitSlop={hitSlop} style={onPress !== undefined || onLongPress !== undefined ? TAPPABLE : undefined}>
         {children}
       </View>
     </GestureDetector>

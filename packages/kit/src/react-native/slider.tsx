@@ -13,6 +13,7 @@ import { FONT_SIZE, fontName, schemePalette } from '../tokens';
 import { accessibilityProps, type A2uiCommonProps } from './a2ui-props';
 import { WithChecks } from './control-trigger';
 import { useKitScheme } from './theme-context';
+import { useActions } from './interaction';
 
 export interface SliderProps extends A2uiCommonProps {
   label?: string;
@@ -95,6 +96,17 @@ export function Slider(props: SliderProps): React.ReactElement {
   const latest = useRef(value);
   latest.current = value;
   const { drag, responder } = useDrag(props, update, latest);
+  const target = useActions<View>('slider', disabled || max <= min ? [] : [{
+    name: 'setValue',
+    local: true,
+    value: { type: 'number', minimum: min, maximum: max },
+    accepts: (next) => typeof next === 'number' && Math.abs(sliderValue(sliderFraction(next, min, max), min, max, steps) - next) < 1e-9,
+    run: (next) => {
+      if (typeof next !== 'number' || next === value) return;
+      update(next);
+      props.onChangeEnd?.(next);
+    },
+  }]);
   const pct = `${sliderFraction(value, min, max) * 100}%` as const;
   const nudge = (e: AccessibilityActionEvent): void => {
     const step = steps !== undefined && steps > 0 ? (max - min) / steps : (max - min) / 100;
@@ -111,6 +123,7 @@ export function Slider(props: SliderProps): React.ReactElement {
           )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View
+              ref={target}
               {...(disabled ? {} : responder.panHandlers)}
               accessibilityRole="adjustable"
               accessibilityLabel={label}

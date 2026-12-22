@@ -18,6 +18,8 @@ import { accessibilityProps, weightStyle, type A2uiCommonProps } from './a2ui-pr
 import { useContentColor } from './content-color';
 import { useKitPalette, useKitScheme } from './theme-context';
 import { loadKitFonts } from './fonts.load';
+import { useActions } from './interaction';
+import { pressAction } from './press-action';
 
 loadKitFonts();
 
@@ -141,9 +143,13 @@ export function Text(props: TextProps): React.ReactElement {
     { variant, size, fontWeight, textAlign, italic, lineThrough, fontFamily, letterSpacing, textTransform, weight },
     resolved,
   );
+  const actions = [];
+  if (rest.onPress) actions.push(pressAction('activate', rest.onPress));
+  if (rest.onLongPress) actions.push(pressAction('hold', rest.onLongPress));
+  const ref = useActions<RNText>('text', actions);
   if (markdown && text !== undefined) return <MarkdownText value={text} color={resolved} base={base} style={style} />;
   return (
-    <RNText style={style ? [base, style] : base} numberOfLines={truncate ? 1 : maxLines} {...accessibilityProps(accessibility)} {...rest}>
+    <RNText ref={ref} style={style ? [base, style] : base} numberOfLines={truncate ? 1 : maxLines} {...accessibilityProps(accessibility)} {...rest}>
       {children ?? text}
     </RNText>
   );

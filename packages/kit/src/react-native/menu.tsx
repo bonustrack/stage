@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, View, type ViewStyle } from 'react-native';
+import { ScrollView, View, type ViewStyle } from 'react-native';
 import { withAlpha } from '../badge';
 import { OVERLAY_SHADOW } from '../overlay.styles';
 import { Glyph, type CentralIcon } from './glyph';
@@ -8,6 +8,9 @@ import { useKitPaletteFor } from './theme-context';
 import { IconCheckmark1 } from '@central-icons-react-native/round-outlined-radius-1-stroke-2/IconCheckmark1';
 import { Dialog } from './dialog';
 import { MODAL } from './modal';
+import { pressTarget } from './press-target';
+
+const Pressable = pressTarget('menu', 'select');
 
 export const DROPDOWN_MENU = {
   radius: 6,

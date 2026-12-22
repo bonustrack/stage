@@ -16,6 +16,7 @@ import {
   type ChartYAxisConfig,
 } from '../chart';
 import { OVERLAY_SHADOW } from '../overlay.styles';
+import { useActions } from './interaction';
 import { kitPalette, type KitPalette, type Scheme } from '../tokens';
 import { ChartBands } from './chart.bands';
 import { ChartPlot } from './chart.plot';
@@ -233,13 +234,14 @@ interface BodyProps {
   model: ChartModel;
   palette: KitPalette;
   size: Size;
+  active?: number;
+  setActive: React.Dispatch<React.SetStateAction<number | undefined>>;
 }
 
-function ChartBody({ props, model, palette, size: measured }: BodyProps): React.ReactElement {
+function ChartBody({ props, model, palette, size: measured, active, setActive }: BodyProps): React.ReactElement {
   const { data, series, xAxis, yAxis, barGap, barCategoryGap } = props;
   const size = useMemo(() => drawableSize(measured), [measured]);
   const { colors, legend, showYAxis, showTooltip, perBar } = model;
-  const [active, setActive] = useState<number | undefined>();
   const uid = `chart${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const geometry = useMemo(
     () => chartGeometry({ data, series, xAxis, yAxis, width: size.width, height: size.height, showYAxis, legend, barGap, barCategoryGap }),
@@ -281,14 +283,24 @@ export function Chart(props: ChartProps): React.ReactElement {
   const { scheme, palette } = useChartTheme(props.dark);
   const model = useChartModel(props, scheme);
   const [size, setSize] = useState<Size | undefined>(() => initialSize(props, model.legend));
+  const [active, setActive] = useState<number | undefined>();
+  const target = useActions<View>('chart', model.showTooltip && size && props.data.length ? [{
+    name: 'inspect',
+    local: true,
+    value: { type: 'number', minimum: 0, maximum: props.data.length - 1 },
+    accepts: Number.isInteger,
+    run: (index) => {
+      if (typeof index === 'number') setActive(index);
+    },
+  }, { name: 'dismiss', local: true, run: () => { setActive(undefined); } }] : []);
   const onLayout = (e: LayoutChangeEvent): void => {
     const { width, height } = e.nativeEvent.layout;
     setSize((current) => (current?.width === width && current.height === height ? current : { width, height }));
   };
   return (
     <View style={[boxStyle(props), props.style]}>
-      <View style={{ flex: 1 }} onLayout={onLayout}>
-        {size === undefined ? null : <ChartBody props={props} model={model} palette={palette} size={size} />}
+      <View ref={target} style={{ flex: 1 }} onLayout={onLayout}>
+        {size === undefined ? null : <ChartBody props={props} model={model} palette={palette} size={size} active={active} setActive={setActive} />}
       </View>
       {model.legend ? <Legend series={props.series} colors={model.colors} palette={palette} /> : null}
     </View>

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS } from 'react-native-reanimated';
 import { fontName, fontSize, readableForeground } from '../tokens';
@@ -11,6 +11,10 @@ import { Text } from './text';
 import { useKitPalette } from './theme-context';
 import { hexToHsv, hsvToHex, isHexColor } from '../color-math';
 import { IconCheckmark1 } from '@central-icons-react-native/round-outlined-radius-1-stroke-2/IconCheckmark1';
+import { localTarget } from './press-target';
+import { useActions } from './interaction';
+
+const Pressable = localTarget('color', 'pick');
 
 export type ColorPickerMode = 'swatches' | 'hsv';
 
@@ -39,17 +43,24 @@ interface HsvPalette {
 const TRACK_H = 26;
 
 function Track({
+  channel,
   colors,
   thumb,
   onFraction,
   p,
 }: {
+  channel: 'hue' | 'saturation' | 'brightness';
   colors: string[];
   thumb: number;
   onFraction: (f: number) => void;
   p: HsvPalette;
 }): React.ReactElement {
   const widthRef = useRef(1);
+  const target = useActions<View>('color', [{
+    name: channel,
+    value: { type: 'number', minimum: 0, maximum: 1 },
+    run: (next) => { if (typeof next === 'number') onFraction(next); },
+  }]);
   const emit = (x: number): void => {
     onFraction(Math.max(0, Math.min(1, x / widthRef.current)));
   };
@@ -100,10 +111,10 @@ function Track({
             elevation: 3,
           }}
         />
-        <Column
-          radius={TRACK_H / 2}
+        <View
+          ref={target}
           pointerEvents="none"
-          style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderWidth: 1, borderColor: p.border }}
+          style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: TRACK_H / 2, borderWidth: 1, borderColor: p.border }}
         />
       </Column>
     </GestureDetector>
@@ -152,6 +163,7 @@ function HsvPicker({ value, onChange, p }: { value: string; onChange: (hex: stri
 
       <Label text="Hue" p={p} />
       <Track
+        channel="hue"
         colors={hueStops()}
         thumb={hsv.h / 360}
         p={p}
@@ -161,6 +173,7 @@ function HsvPicker({ value, onChange, p }: { value: string; onChange: (hex: stri
       />
       <Label text="Saturation" p={p} />
       <Track
+        channel="saturation"
         colors={satStops}
         thumb={hsv.s}
         p={p}
@@ -170,6 +183,7 @@ function HsvPicker({ value, onChange, p }: { value: string; onChange: (hex: stri
       />
       <Label text="Value" p={p} />
       <Track
+        channel="brightness"
         colors={valStops}
         thumb={hsv.v}
         p={p}

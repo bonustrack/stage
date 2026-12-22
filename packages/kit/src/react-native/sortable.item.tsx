@@ -11,9 +11,10 @@ import {
   useSortState,
   type ListContextValue,
 } from './sortable.context';
-import { accessibilityProps, useKeyboard, usePan } from './sortable.gesture';
+import { accessibilityActions, accessibilityProps, useKeyboard, usePan } from './sortable.gesture';
 import { setGrabCursor } from './sortable.platform';
 import type { SortCoordinator, SortItemEntry, SortState } from './sortable.store';
+import { useActions } from './interaction';
 
 const DRAGGING_OPACITY = 0.4;
 
@@ -101,6 +102,8 @@ function ItemView({
   item,
   style,
   extra,
+  move,
+  hold,
   children,
 }: {
   list: ListContextValue;
@@ -108,13 +111,23 @@ function ItemView({
   item: ItemNode;
   style: StyleProp<ViewStyle>;
   extra?: object;
+  move?: boolean;
+  hold?: boolean;
   children: SortableItemProps['children'];
 }): React.ReactElement {
   const dragging = useSortState(list.coordinator, (state) => state.drag?.itemId === lead && state.drag.listId === list.listId);
   const hidden = useSortState(list.coordinator, (state) => isHidden(state, list.listId, lead));
+  const actions = [];
+  if (move && !hidden && !dragging) {
+    for (const { name } of accessibilityActions(list)) {
+      actions.push({ name, run: () => { list.coordinator.moveBy(list.listId, lead, name); } });
+    }
+    if (hold) actions.push({ name: 'hold' });
+  }
+  const ref = useActions<View>('sortable', actions, item.node);
   const custom = typeof children === 'function';
   return (
-    <Animated.View ref={item.node} style={[itemStyle(list, item.offset, dragging, custom), style, hidden ? COLLAPSED : null]} {...extra}>
+    <Animated.View ref={ref} style={[itemStyle(list, item.offset, dragging, custom), style, hidden ? COLLAPSED : null]} {...extra}>
       {custom ? children({ dragging }) : children}
     </Animated.View>
   );
@@ -189,7 +202,7 @@ function LeadItem({
   useKeyboard(list, itemId, item.read, preview, enabled && list.keyboard && !handle);
   const pan = usePan(list, itemId, preview, onHold, enabled);
   const view = (
-    <ItemView list={list} lead={itemId} item={item} style={style} extra={accessibilityProps(list, itemId, enabled)}>
+    <ItemView list={list} lead={itemId} item={item} move={enabled} hold={!!onHold} style={style} extra={accessibilityProps(list, itemId, enabled)}>
       {children}
     </ItemView>
   );

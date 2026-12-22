@@ -8,6 +8,8 @@ import { WithChecks } from './control-trigger';
 import { Icon } from './icon';
 import { useKitScheme } from './theme-context';
 import { loadKitFonts } from './fonts.load';
+import { useActions } from './interaction';
+import { localToggles } from './field-actions';
 
 loadKitFonts();
 
@@ -104,10 +106,19 @@ export function CheckBox(props: CheckBoxProps): React.ReactElement {
     setChecked(!checked);
     onChange?.(!checked);
   };
+  const target = useActions<View>(isSwitch ? 'switch' : 'checkbox', disabled ? [] : [{
+    name: 'setChecked',
+    local: onChange !== undefined && localToggles.has(onChange),
+    value: { type: 'boolean' },
+    run: (next) => {
+      if (typeof next === 'boolean' && next !== checked) toggle();
+    },
+  }]);
   return (
     <WithChecks checks={checks} weight={weight}>
       {(rootStyle) => (
         <Pressable
+          ref={target}
           accessibilityRole={isSwitch ? 'switch' : 'checkbox'}
           accessibilityState={{ checked, disabled }}
           accessibilityLabel={label ?? name}
