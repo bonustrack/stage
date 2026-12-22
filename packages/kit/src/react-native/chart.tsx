@@ -284,15 +284,29 @@ export function Chart(props: ChartProps): React.ReactElement {
   const model = useChartModel(props, scheme);
   const [size, setSize] = useState<Size | undefined>(() => initialSize(props, model.legend));
   const [active, setActive] = useState<number | undefined>();
-  const target = useActions<View>('chart', model.showTooltip && size && props.data.length ? [{
-    name: 'inspect',
-    local: true,
-    value: { type: 'number', minimum: 0, maximum: props.data.length - 1 },
-    accepts: Number.isInteger,
-    run: (index) => {
-      if (typeof index === 'number') setActive(index);
-    },
-  }, { name: 'dismiss', local: true, run: () => { setActive(undefined); } }] : []);
+  const target = useActions<View>(
+    'chart',
+    model.showTooltip && size && props.data.length
+      ? [
+          {
+            name: 'inspect',
+            local: true,
+            value: { type: 'number', minimum: 0, maximum: props.data.length - 1 },
+            accepts: Number.isInteger,
+            run: (index) => {
+              if (typeof index === 'number') setActive(index);
+            },
+          },
+          {
+            name: 'dismiss',
+            local: true,
+            run: () => {
+              setActive(undefined);
+            },
+          },
+        ]
+      : [],
+  );
   const onLayout = (e: LayoutChangeEvent): void => {
     const { width, height } = e.nativeEvent.layout;
     setSize((current) => (current?.width === width && current.height === height ? current : { width, height }));
@@ -300,7 +314,9 @@ export function Chart(props: ChartProps): React.ReactElement {
   return (
     <View style={[boxStyle(props), props.style]}>
       <View ref={target} style={{ flex: 1 }} onLayout={onLayout}>
-        {size === undefined ? null : <ChartBody props={props} model={model} palette={palette} size={size} active={active} setActive={setActive} />}
+        {size === undefined ? null : (
+          <ChartBody props={props} model={model} palette={palette} size={size} active={active} setActive={setActive} />
+        )}
       </View>
       {model.legend ? <Legend series={props.series} colors={model.colors} palette={palette} /> : null}
     </View>

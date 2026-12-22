@@ -96,17 +96,25 @@ export function Slider(props: SliderProps): React.ReactElement {
   const latest = useRef(value);
   latest.current = value;
   const { drag, responder } = useDrag(props, update, latest);
-  const target = useActions<View>('slider', disabled || max <= min ? [] : [{
-    name: 'setValue',
-    local: true,
-    value: { type: 'number', minimum: min, maximum: max },
-    accepts: (next) => typeof next === 'number' && Math.abs(sliderValue(sliderFraction(next, min, max), min, max, steps) - next) < 1e-9,
-    run: (next) => {
-      if (typeof next !== 'number' || next === value) return;
-      update(next);
-      props.onChangeEnd?.(next);
-    },
-  }]);
+  const target = useActions<View>(
+    'slider',
+    disabled || max <= min
+      ? []
+      : [
+          {
+            name: 'setValue',
+            local: true,
+            value: { type: 'number', minimum: min, maximum: max },
+            accepts: (next) =>
+              typeof next === 'number' && Math.abs(sliderValue(sliderFraction(next, min, max), min, max, steps) - next) < 1e-9,
+            run: (next) => {
+              if (typeof next !== 'number' || next === value) return;
+              update(next);
+              props.onChangeEnd?.(next);
+            },
+          },
+        ],
+  );
   const pct = `${sliderFraction(value, min, max) * 100}%` as const;
   const nudge = (e: AccessibilityActionEvent): void => {
     const step = steps !== undefined && steps > 0 ? (max - min) / steps : (max - min) / 100;

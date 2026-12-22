@@ -66,9 +66,13 @@ function A2uiTextField({ ctx }: { ctx: RenderContext }): React.ReactElement {
       pill={asBoolean(p.pill)}
       hint={asOptionalString(p.hint)}
       onChangeText={binding.set}
-      onSubmit={ctx.instance.action === undefined ? undefined : () => {
-        if (!failingChecks(ctx.checks)) act();
-      }}
+      onSubmit={
+        ctx.instance.action === undefined
+          ? undefined
+          : () => {
+              if (!failingChecks(ctx.checks)) act();
+            }
+      }
     />
   );
 }

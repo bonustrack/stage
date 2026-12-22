@@ -27,7 +27,10 @@ function primitive(family: string, actions: KitAction[]) {
 }
 
 export function bindActions(element: HTMLElement, id: string, family: string, actions: KitAction[], invoke: Call) {
-  const create = primitive(family, actions.map(({ name, value }) => ({ name, value })));
+  const create = primitive(
+    family,
+    actions.map(({ name, value }) => ({ name, value })),
+  );
   const instance = create({ id, invoke, visible: true });
   const label = element.ownerDocument.createElement('span');
   label.style.display = 'none';

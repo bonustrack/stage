@@ -152,9 +152,7 @@ export function Dialog(props: DialogProps): ReactNode {
         backdrop ? { backgroundColor: resolveOptionalColor(props.backdropColor, scheme) ?? 'rgba(0,0,0,0.5)' } : null,
       ]}
     >
-      {backdrop ? (
-        <Dismiss accessible={false} focusable={false} onPress={close} style={[StyleSheet.absoluteFill, NO_FOCUS_RING]} />
-      ) : null}
+      {backdrop ? <Dismiss accessible={false} focusable={false} onPress={close} style={[StyleSheet.absoluteFill, NO_FOCUS_RING]} /> : null}
       <Panel props={props} scheme={scheme} insetBottom={insets.bottom} content={children} />
     </KeyboardAvoidingView>
   );

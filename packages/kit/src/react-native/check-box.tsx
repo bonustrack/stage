@@ -106,14 +106,21 @@ export function CheckBox(props: CheckBoxProps): React.ReactElement {
     setChecked(!checked);
     onChange?.(!checked);
   };
-  const target = useActions<View>(isSwitch ? 'switch' : 'checkbox', disabled ? [] : [{
-    name: 'setChecked',
-    local: onChange !== undefined && localToggles.has(onChange),
-    value: { type: 'boolean' },
-    run: (next) => {
-      if (typeof next === 'boolean' && next !== checked) toggle();
-    },
-  }]);
+  const target = useActions<View>(
+    isSwitch ? 'switch' : 'checkbox',
+    disabled
+      ? []
+      : [
+          {
+            name: 'setChecked',
+            local: onChange !== undefined && localToggles.has(onChange),
+            value: { type: 'boolean' },
+            run: (next) => {
+              if (typeof next === 'boolean' && next !== checked) toggle();
+            },
+          },
+        ],
+  );
   return (
     <WithChecks checks={checks} weight={weight}>
       {(rootStyle) => (

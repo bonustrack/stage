@@ -4,7 +4,8 @@ import type { TextFieldProps } from './text-field.types';
 
 export const localToggles = new WeakSet<(value: boolean) => void>();
 
-const sensitive = /pass(word|phrase|code)?|secret|credential|token|verification|payment|card|cvc|cvv|pin\b|otp|one.time|recovery|seed|private.key|mnemonic|cc-/i;
+const sensitive =
+  /pass(word|phrase|code)?|secret|credential|token|verification|payment|card|cvc|cvv|pin\b|otp|one.time|recovery|seed|private.key|mnemonic|cc-/i;
 
 function privateField(props: TextFieldProps): boolean {
   const { inputProps, name, label, placeholder, accessibility } = props;
@@ -13,7 +14,7 @@ function privateField(props: TextFieldProps): boolean {
 }
 
 function validText(text: string, variant: TextFieldProps['variant']): boolean {
-  if (variant === 'number') return text === '' || /^-?(?:\d+\.?\d*|\.\d+)$/.test(text) && Number.isFinite(Number(text));
+  if (variant === 'number') return text === '' || (/^-?(?:\d+\.?\d*|\.\d+)$/.test(text) && Number.isFinite(Number(text)));
   return variant === 'longText' || !/[\r\n]/.test(text);
 }
 

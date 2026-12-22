@@ -8,14 +8,21 @@ import type { KitAction } from './interaction.types';
 
 function videoActions(player: ExpoVideoPlayer): KitAction[] {
   return [
-    { name: 'toggle', run: () => {
-      if (player.playing) player.pause();
-      else player.play();
-    } },
-    { name: 'seek', value: { type: 'number', minimum: 0, maximum: 1 }, accepts: () => Number.isFinite(player.duration) && player.duration > 0,
+    {
+      name: 'toggle',
+      run: () => {
+        if (player.playing) player.pause();
+        else player.play();
+      },
+    },
+    {
+      name: 'seek',
+      value: { type: 'number', minimum: 0, maximum: 1 },
+      accepts: () => Number.isFinite(player.duration) && player.duration > 0,
       run: (fraction) => {
         if (typeof fraction === 'number') player.currentTime = fraction * player.duration;
-      } },
+      },
+    },
     { name: 'fullscreen' },
   ];
 }

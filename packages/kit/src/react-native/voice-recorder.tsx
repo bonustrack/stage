@@ -201,7 +201,8 @@ function MicView({
   const [hovered, setHovered] = useState(false);
   const target = useActions<React.ComponentRef<typeof Animated.View>>('recording', recording ? [] : [{ name: 'start' }]);
   return (
-    <Animated.View ref={target}
+    <Animated.View
+      ref={target}
       {...panHandlers}
       onPointerEnter={() => {
         setHovered(true);

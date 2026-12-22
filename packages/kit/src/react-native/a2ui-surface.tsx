@@ -66,7 +66,10 @@ export function A2uiSurface({
 }: A2uiSurfaceProps): React.ReactElement | null {
   const version = useSurfaceVersion(client, surfaceId);
   const surface = client.surface(surfaceId);
-  const current = useCallback(() => client.surface(surfaceId) === surface && surface?.version === version, [client, surfaceId, surface, version]);
+  const current = useCallback(
+    () => client.surface(surfaceId) === surface && surface?.version === version,
+    [client, surfaceId, surface, version],
+  );
   const renderable = useMemo(
     () => surface !== undefined && fitsRenderLimits(surface, client.registry, limits),
     [surface, client, version, limits],

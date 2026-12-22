@@ -37,7 +37,12 @@ export function GesturePressable(props: GesturePressableProps): React.ReactEleme
   if (onLongPress) actions.push({ name: 'hold', run: onLongPress });
   if (onSwipe) {
     for (const direction of ['left', 'right', 'up', 'down'] as const) {
-      actions.push({ name: `swipe_${direction}`, run: () => { onSwipe(direction); } });
+      actions.push({
+        name: `swipe_${direction}`,
+        run: () => {
+          onSwipe(direction);
+        },
+      });
     }
   }
   const target = useActions<View>('gesture', actions);

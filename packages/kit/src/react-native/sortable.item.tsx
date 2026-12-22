@@ -120,7 +120,12 @@ function ItemView({
   const actions = [];
   if (move && !hidden && !dragging) {
     for (const { name } of accessibilityActions(list)) {
-      actions.push({ name, run: () => { list.coordinator.moveBy(list.listId, lead, name); } });
+      actions.push({
+        name,
+        run: () => {
+          list.coordinator.moveBy(list.listId, lead, name);
+        },
+      });
     }
     if (hold) actions.push({ name: 'hold' });
   }
@@ -202,7 +207,15 @@ function LeadItem({
   useKeyboard(list, itemId, item.read, preview, enabled && list.keyboard && !handle);
   const pan = usePan(list, itemId, preview, onHold, enabled);
   const view = (
-    <ItemView list={list} lead={itemId} item={item} move={enabled} hold={!!onHold} style={style} extra={accessibilityProps(list, itemId, enabled)}>
+    <ItemView
+      list={list}
+      lead={itemId}
+      item={item}
+      move={enabled}
+      hold={!!onHold}
+      style={style}
+      extra={accessibilityProps(list, itemId, enabled)}
+    >
       {children}
     </ItemView>
   );

@@ -125,10 +125,20 @@ export function useAudioPlayback(src: string, options: AudioPlaybackOptions = {}
 }
 
 function useSeekTarget(duration: number, seek: (fraction: number) => void) {
-  return useActions<View>('audio', duration > 0 ? [{
-    name: 'seek', value: { type: 'number', minimum: 0, maximum: 1 },
-    run: (next) => { if (typeof next === 'number') seek(next); },
-  }] : []);
+  return useActions<View>(
+    'audio',
+    duration > 0
+      ? [
+          {
+            name: 'seek',
+            value: { type: 'number', minimum: 0, maximum: 1 },
+            run: (next) => {
+              if (typeof next === 'number') seek(next);
+            },
+          },
+        ]
+      : [],
+  );
 }
 
 function WaveformPlayer(props: AudioPlayerProps): React.ReactElement {

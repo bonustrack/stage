@@ -2,13 +2,15 @@ import { withSource } from '@ui-sdk/core/observe';
 import type { KitAction } from './interaction.types';
 import type { ToolResult } from './webmcp';
 
-const blocked = '[hidden], [inert], [data-agent-hidden], [data-agent-secret], [aria-hidden="true"], [aria-disabled="true"], [aria-busy="true"]';
+const blocked =
+  '[hidden], [inert], [data-agent-hidden], [data-agent-secret], [aria-hidden="true"], [aria-disabled="true"], [aria-busy="true"]';
 const privateControl = '[type="password" i], [autocomplete*="password" i], [autocomplete*="one-time-code" i], [autocomplete*="cc-" i]';
 const personOnly = `a[href], [data-agent-confirm], [role="alertdialog"], ${privateControl}`;
 
 export function available(element: HTMLElement): boolean {
   if (!element.isConnected || element.closest(blocked) || element.matches(':disabled, [readonly], [aria-readonly="true"]')) return false;
-  if (typeof element.checkVisibility === 'function' && !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+  if (typeof element.checkVisibility === 'function' && !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
+    return false;
   const modal = element.ownerDocument.querySelector('[aria-modal="true"], dialog[open]:not([data-kit-approval])');
   return !modal || modal.contains(element);
 }
@@ -35,7 +37,8 @@ export function validInput(action: KitAction, input: unknown): input is object {
 
 function validValue(value: unknown, schema: NonNullable<KitAction['value']>): boolean {
   if (typeof value === 'string') return value.length <= (schema.maxLength ?? 1024) && !/\p{Bidi_Control}/u.test(value);
-  if (typeof value === 'number') return Number.isFinite(value) && value >= (schema.minimum ?? -Infinity) && value <= (schema.maximum ?? Infinity);
+  if (typeof value === 'number')
+    return Number.isFinite(value) && value >= (schema.minimum ?? -Infinity) && value <= (schema.maximum ?? Infinity);
   return typeof value === 'boolean';
 }
 
@@ -58,9 +61,13 @@ function approve(doc: Document, text: string, signals: AbortSignal[]): Promise<b
   const cleanup = new AbortController();
   const { signal } = cleanup;
   return new Promise<boolean>((resolve) => {
-    const deny = () => { resolve(false); };
+    const deny = () => {
+      resolve(false);
+    };
     const timeout = setTimeout(deny, 30000);
-    signal.addEventListener('abort', () => { clearTimeout(timeout); });
+    signal.addEventListener('abort', () => {
+      clearTimeout(timeout);
+    });
     dialog.oncancel = dialog.onclose = cancel.onclick = deny;
     allow.onclick = (event) => {
       resolve(event.isTrusted && dialog.open && doc.defaultView?.navigator.userActivation?.isActive !== false);
@@ -106,7 +113,13 @@ function confirmation({ element, family, action, inFrame }: Request, value: unkn
 }
 
 function unchanged(request: Request, input: object, value: unknown, text: string): boolean {
-  return live(request) && !manual(request) && validInput(request.action, input) && valueOf(input) === value && confirmation(request, value) === text;
+  return (
+    live(request) &&
+    !manual(request) &&
+    validInput(request.action, input) &&
+    valueOf(input) === value &&
+    confirmation(request, value) === text
+  );
 }
 
 export async function invoke(request: Request, input: unknown): Promise<ToolResult> {

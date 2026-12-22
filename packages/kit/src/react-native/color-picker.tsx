@@ -56,11 +56,15 @@ function Track({
   p: HsvPalette;
 }): React.ReactElement {
   const widthRef = useRef(1);
-  const target = useActions<View>('color', [{
-    name: channel,
-    value: { type: 'number', minimum: 0, maximum: 1 },
-    run: (next) => { if (typeof next === 'number') onFraction(next); },
-  }]);
+  const target = useActions<View>('color', [
+    {
+      name: channel,
+      value: { type: 'number', minimum: 0, maximum: 1 },
+      run: (next) => {
+        if (typeof next === 'number') onFraction(next);
+      },
+    },
+  ]);
   const emit = (x: number): void => {
     onFraction(Math.max(0, Math.min(1, x / widthRef.current)));
   };
@@ -114,7 +118,16 @@ function Track({
         <View
           ref={target}
           pointerEvents="none"
-          style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: TRACK_H / 2, borderWidth: 1, borderColor: p.border }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0,
+            borderRadius: TRACK_H / 2,
+            borderWidth: 1,
+            borderColor: p.border,
+          }}
         />
       </Column>
     </GestureDetector>

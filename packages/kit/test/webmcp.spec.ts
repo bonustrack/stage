@@ -26,10 +26,18 @@ function browser(draft: boolean, chrome: boolean) {
     registerTool(descriptor: Descriptor, { signal }: { signal: AbortSignal }) {
       if (registered.has(descriptor.name)) throw new Error('Duplicate tool');
       registered.set(descriptor.name, descriptor);
-      signal.addEventListener('abort', () => { registered.delete(descriptor.name); });
+      signal.addEventListener('abort', () => {
+        registered.delete(descriptor.name);
+      });
     },
   };
-  const view = { origin, location: { origin }, isSecureContext: true, toolManager: draft ? api : undefined, document: { modelContext: chrome ? api : undefined } };
+  const view = {
+    origin,
+    location: { origin },
+    isSecureContext: true,
+    toolManager: draft ? api : undefined,
+    document: { modelContext: chrome ? api : undefined },
+  };
   return { view: Object.assign(view, { top: view }) as unknown as Window, registered, api };
 }
 
@@ -83,9 +91,23 @@ describe('named WebMCP tools', () => {
 
 describe('shared SDK and WebMCP action policy', () => {
   test('rejects extra properties, accessors, invalid ranges and values between slider steps', () => {
-    const range: KitAction = { name: 'setValue', value: { type: 'number', minimum: 0, maximum: 8 }, accepts: (n) => typeof n === 'number' && n % 2 === 0 };
+    const range: KitAction = {
+      name: 'setValue',
+      value: { type: 'number', minimum: 0, maximum: 8 },
+      accepts: (n) => typeof n === 'number' && n % 2 === 0,
+    };
     expect(validInput(range, { value: 4 })).toBe(true);
-    for (const input of [[], null, {}, { value: 2, approved: true }, { get value() { throw new Error('getter'); } }]) {
+    for (const input of [
+      [],
+      null,
+      {},
+      { value: 2, approved: true },
+      {
+        get value() {
+          throw new Error('getter');
+        },
+      },
+    ]) {
       expect(validInput(range, input)).toBe(false);
     }
     for (const value of [Infinity, NaN, '2', true, -2, 10, 3]) expect(validInput(range, { value })).toBe(false);
@@ -113,8 +135,20 @@ describe('shared SDK and WebMCP action policy', () => {
 
   test('stale actions, canceled requests and unsafe frame dispatch never call the host', async () => {
     let calls = 0;
-    const element = { isConnected: true, matches: () => false, closest: () => null, ownerDocument: { querySelector: () => null } } as unknown as HTMLElement;
-    const request = { element, family: 'button', action: pressAction('activate', () => ++calls), signals: [], current: () => true, inFrame: true };
+    const element = {
+      isConnected: true,
+      matches: () => false,
+      closest: () => null,
+      ownerDocument: { querySelector: () => null },
+    } as unknown as HTMLElement;
+    const request = {
+      element,
+      family: 'button',
+      action: pressAction('activate', () => ++calls),
+      signals: [],
+      current: () => true,
+      inFrame: true,
+    };
     expect(await invoke(request, {})).toEqual({ status: 'needs-person' });
     expect(await invoke({ ...request, inFrame: false, signals: [AbortSignal.abort()] }, {})).toEqual({ status: 'stale' });
     expect(await invoke({ ...request, current: () => false }, {})).toEqual({ status: 'stale' });

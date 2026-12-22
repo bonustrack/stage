@@ -22,7 +22,22 @@ function observe(doc: Document) {
   observer.observe(doc, {
     subtree: true,
     childList: true,
-    attributeFilter: ['style', 'class', 'inert', 'hidden', 'aria-modal', 'aria-hidden', 'aria-disabled', 'aria-busy', 'disabled', 'readonly', 'aria-readonly', 'open', 'data-agent-hidden', 'data-agent-secret'],
+    attributeFilter: [
+      'style',
+      'class',
+      'inert',
+      'hidden',
+      'aria-modal',
+      'aria-hidden',
+      'aria-disabled',
+      'aria-busy',
+      'disabled',
+      'readonly',
+      'aria-readonly',
+      'open',
+      'data-agent-hidden',
+      'data-agent-secret',
+    ],
   });
   const watch = { observer, listeners };
   watches.set(doc, watch);
@@ -55,7 +70,9 @@ function whileVisible(element: HTMLElement, visible: () => boolean, start: (view
 }
 
 function frameVisible(frame: Frame, element: HTMLElement) {
-  return !frame.disabled && frame.current() && Array.from(element.children).some((child) => child instanceof HTMLElement && available(child));
+  return (
+    !frame.disabled && frame.current() && Array.from(element.children).some((child) => child instanceof HTMLElement && available(child))
+  );
 }
 
 function mountFrame(element: HTMLElement, frame: Frame) {
@@ -72,27 +89,39 @@ function mountFrame(element: HTMLElement, frame: Frame) {
       return Promise.resolve({ status: 'ready', revision: frame.revision, actions: [...frame.actions] });
     };
     const unbind = bindActions(element, name, 'frame', [inspect], (_, input) => execute(input));
-    void registerTool(view, {
-      name,
-      description: 'List the live Kit actions on this frame without reading its content.',
-      inputSchema: inputSchema(),
-      readOnly: true,
-      execute,
-    }, lifetime);
-    return () => { lifetime.abort(); unbind(); };
+    void registerTool(
+      view,
+      {
+        name,
+        description: 'List the live Kit actions on this frame without reading its content.',
+        inputSchema: inputSchema(),
+        readOnly: true,
+        execute,
+      },
+      lifetime,
+    );
+    return () => {
+      lifetime.abort();
+      unbind();
+    };
   });
 }
 
 export function InteractionFrame({ children, owner, revision, current, disabled, sharesModel }: FrameProps): React.ReactElement {
   const node = useRef<HTMLDivElement>(null);
   const id = useMemo(() => `f${handle()}`, [owner]);
-  const frame = useMemo(() => ({ id, actions: new Set<string>(), revision, current, disabled, sharesModel }), [id, revision, current, disabled, sharesModel]);
+  const frame = useMemo(
+    () => ({ id, actions: new Set<string>(), revision, current, disabled, sharesModel }),
+    [id, revision, current, disabled, sharesModel],
+  );
   useLayoutEffect(() => {
     return node.current ? mountFrame(node.current, frame) : undefined;
   }, [frame]);
   return (
     <FrameContext.Provider value={frame}>
-      <div ref={node} style={{ display: 'contents' }}>{children}</div>
+      <div ref={node} style={{ display: 'contents' }}>
+        {children}
+      </div>
     </FrameContext.Provider>
   );
 }
@@ -113,27 +142,34 @@ function connect(control: Control, view: Window) {
     const actions = control.actions;
     const action = actions.find((item) => item.name === name);
     if (!action) return Promise.resolve({ status: 'stale' });
-    return invoke({
-      family,
-      element,
-      action,
-      signals: signal ? [lifetime.signal, signal] : [lifetime.signal],
-      current: () => actions === control.actions && permitted(view, origin) && (frame?.current() ?? true),
-      inFrame: frame !== null,
-      sharesModel: frame?.sharesModel,
-    }, input);
+    return invoke(
+      {
+        family,
+        element,
+        action,
+        signals: signal ? [lifetime.signal, signal] : [lifetime.signal],
+        current: () => actions === control.actions && permitted(view, origin) && (frame?.current() ?? true),
+        inFrame: frame !== null,
+        sharesModel: frame?.sharesModel,
+      },
+      input,
+    );
   };
   const unbind = bindActions(element, id, family, control.actions, call);
   const tools = control.actions.map((action) => {
     const name = `${id}_${action.name}`;
     const registration = new AbortController();
-    void registerTool(view, {
-      name,
-      description: `${action.name} on a Kit ${family}. Requires a person.`,
-      readOnly: false,
-      inputSchema: inputSchema(action.value),
-      execute: (input, options) => call(action.name, input, options?.signal),
-    }, registration).then((registered) => {
+    void registerTool(
+      view,
+      {
+        name,
+        description: `${action.name} on a Kit ${family}. Requires a person.`,
+        readOnly: false,
+        inputSchema: inputSchema(action.value),
+        execute: (input, options) => call(action.name, input, options?.signal),
+      },
+      registration,
+    ).then((registered) => {
       if (registered && !registration.signal.aborted) frame?.actions.add(name);
     });
     return () => {
@@ -156,24 +192,37 @@ export function useActions<T>(family: string, actions: KitAction[], ref?: Ref<T>
     live.current?.remove?.();
     live.current = null;
   }, []);
-  const attach = useCallback((value: T | null) => {
-    node.current = value instanceof HTMLElement ? value : null;
-    if (typeof ref === 'function') return ref(value);
-    if (ref) ref.current = value;
-  }, [ref]);
+  const attach = useCallback(
+    (value: T | null) => {
+      node.current = value instanceof HTMLElement ? value : null;
+      if (typeof ref === 'function') return ref(value);
+      if (ref) ref.current = value;
+    },
+    [ref],
+  );
   useLayoutEffect(() => disconnect, [disconnect]);
   useLayoutEffect(() => {
     const element = node.current;
     const previous = live.current;
     const signature = JSON.stringify(actions.map(({ name, value }) => [name, value]));
-    if (previous && previous.control.element === element && previous.control.frame === frame && previous.control.family === family && previous.signature === signature) {
+    if (
+      previous &&
+      previous.control.element === element &&
+      previous.control.frame === frame &&
+      previous.control.family === family &&
+      previous.signature === signature
+    ) {
       previous.control.actions = actions;
       return;
     }
     disconnect();
     if (!element || !actions.length || frame?.disabled) return;
     const control = { frame, family, element, actions };
-    const remove = whileVisible(element, () => available(element) && (frame?.current() ?? true), (view) => connect(control, view));
+    const remove = whileVisible(
+      element,
+      () => available(element) && (frame?.current() ?? true),
+      (view) => connect(control, view),
+    );
     live.current = { control, remove, signature };
   });
   return actions.length ? attach : ref;

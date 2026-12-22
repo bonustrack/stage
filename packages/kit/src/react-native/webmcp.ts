@@ -1,4 +1,5 @@
-export type ToolResult = { status: 'denied' | 'invalid' | 'needs-person' | 'requested' | 'stale' } | { status: 'ready'; revision: number; actions: string[] };
+export type ToolResult =
+  { status: 'denied' | 'invalid' | 'needs-person' | 'requested' | 'stale' } | { status: 'ready'; revision: number; actions: string[] };
 
 interface Execution {
   signal?: AbortSignal;
@@ -59,7 +60,9 @@ export function registerTool(view: Window, tool: Tool, lifetime: AbortController
       }
     };
     const pending = Promise.resolve(registrar.registerTool(encode(tool, execute, draft), { signal }));
-    const settled = pending.catch(() => { lifetime.abort(); });
+    const settled = pending.catch(() => {
+      lifetime.abort();
+    });
     registrar.waitForToolsUntil?.(settled);
     return settled.then(() => !signal.aborted);
   } catch {
