@@ -10,18 +10,115 @@ Style logic lives in framework-free core modules (`text.styles.ts`, `button.styl
 
 ## Web interactions
 
-Kit uses [UI SDK](https://ui-sdk.dev/docs) on web. Resolve `.web.tsx` before `.tsx` and `.web.ts` before `.ts`, as Metro and this gallery do. The native defaults forward refs without importing the SDK or touching the DOM. The framework-free A2UI client and all public imports are unchanged.
+Kit binds [UI SDK](https://ui-sdk.dev/docs) (`@ui-sdk/core` 0.1.0-beta.26) to the existing React Native Web elements. Keep web extensions first (`.web.tsx` before `.tsx`, `.web.ts` before `.ts`), as Metro and the gallery do. No additional provider, registration code, browser extension or model is needed. Native keeps its original press targets and refs. The framework-free A2UI client does not need React or a DOM.
 
-Interactive Kit elements bind custom `kit-*` primitives through `@ui-sdk/core/renderer`. A host using `createAgent` from `@ui-sdk/core/agent` can discover them with `snapshot()` and `query()`. Share the pinned core instance with Kit. The host supplies its own `allow` policy for `act`; this never substitutes for the person's approval. Kit uses opaque labels rather than copying potentially private DOM text into agent results. It does not install an agent, a model, history, a polyfill or the SDK's three aggregate browser tools.
+Open **Agent Playground** in the Kit gallery (`#/agent-playground--controls`). Inspect a frame, change Volume with an arrow key, send the local model update, request a toggle, or unmount it. The playground uses the same policy and dispatcher as the browser tools. It shows the last SDK change without its value. A local checkbox demonstrates undo; the controlled Settings checkbox demonstrates a host declining a request.
 
-On secure top-level pages, Kit automatically registers individual WebMCP tools. It prefers `window.toolManager` with draft `naturalLanguageProperties`, otherwise `document.modelContext` with flat Chrome descriptors. No API is required for ordinary interaction. Tool names are ephemeral: look them up again after a surface revision, tab change, popup or navigation.
+### Discovery and execution
 
-- `kit_frame_<frame>` takes `{}` and returns `{ status: 'ready', revision, actions }` for one displayed `A2uiSurface`, including one with no actions. `actions` contains only registered names, not component IDs, labels, data model values, URLs or the message.
-- `kit_<frame>_<control>_<action>` and `kit_<control>_<action>` address one rendered target. Call with `{}` unless the schema asks for `{ value }`. Examples: `setChecked` takes a boolean, `setValue` takes a bounded string or slider number, `inspect` takes a chart index, and media seek and HSV channels use fractions from 0 to 1. Choice options, menu items, tabs, calendar cells, sortable directions and swipes have separate targets or actions.
-- For writes, Kit validates input and asks for one trusted human approval outside SDK discovery. It checks visibility, lifetime and the target again before calling the owner. `requested` means the callback was requested, not that controlled state was committed or a message delivered. An SDK action can report pending. `invalid`, `denied` and `stale` never grant permission to retry automatically.
-- `needs-person` means use the actual control. This applies to links, credential entry, text submission, gesture-dependent handlers, capture, fullscreen and frame dispatch. In particular, no tool fakes a responder event to select a chat host or engages a node. A frame that shares its data model requires a person even for edits. File selection remains on its visible trigger, not the null-rendering `FilePicker`. Custom renderers participate through their Kit controls, not arbitrary DOM callbacks.
+On a secure, top-level page with a non-opaque origin Kit prefers `window.toolManager.registerTool` with draft `naturalLanguageProperties`, otherwise `document.modelContext.registerTool` with the flat Chrome descriptor. Neither API is polyfilled. Kit supplies an abort signal for each programmatic registration. Individual tools disappear on hide, disable or unmount, and the aggregates disappear with the last eligible target. Requery live refs after navigation, a surface change or a popup transition.
 
-Mark private web subtrees `data-agent-hidden` or `data-agent-secret` to exclude Kit targets, and `data-agent-confirm` for human-only interaction. Never pass secrets in agent arguments. Hosts remain responsible for authorization and for what their own callbacks send. Passive presentation and SDK families without a Kit control do not introduce new components or tools.
+| Tool                                                         | Input and result                                                                                                                                                                               |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kit_frame_<frame>`                                          | `{}` returns the current `revision`, registered action names and a page of visible controls for this `A2uiSurface`.                                                                            |
+| `kit_<frame>_<control>_<action>` or `kit_<control>_<action>` | One per available action. Use `{}` or the schema's `{ value }`, e.g. booleans for `setChecked`, bounded strings or slider numbers for `setValue`.                                              |
+| `snapshot`                                                   | `{}` returns up to 100 controls with live refs, family, safe labels, parent frame, actions and applicable state.                                                                               |
+| `query`                                                      | Filter by `kind`, `text` or `within` (a frame ref), and page with `from`. `more` counts remaining entries. Hidden content and `closed: true` are not supported.                                |
+| `act`                                                        | Up to ten ordered steps. Use refs returned by discovery, not selectors or fuzzy text. `expect` checks a visible boolean or number without reading text. Stops on the first unverified outcome. |
+
+The aggregate descriptors use the SDK's `agentTools` schemas with a Kit-only executor, not unrestricted SDK page discovery. This deliberately excludes arbitrary DOM text, hidden Kit controls and raw SDK actions that would bypass review. For example, after `query({ kind: 'frame' })`, call `query({ within: frame.ref, kind: 'switch' })` and use the returned switch ref in an `act` request:
+
+```json
+{
+  "steps": [
+    { "ref": "kit_f1_c2", "action": "expect", "args": [false] },
+    { "ref": "kit_f1_c2", "action": "setChecked", "args": [true] }
+  ]
+}
+```
+
+`ready` is a read or a verified sequence. `committed` and `unchanged` reflect observed control state; `not-applied` means the requested value was not observed. `pending` means Kit cannot verify the effect, for example after a press navigates away. No result proves a payment, signature or delivery. Do not automatically retry `invalid`, `denied`, `stale` or `needs-person`.
+
+A2UI writes follow the existing bindings. Model updates refresh controls and frame revisions; an approval does not survive a changed revision. No tool writes arbitrary model paths or sends an action event on behalf of a person. For bounded local history, focus a standalone uncontrolled `CheckBox` or `Slider` with no change handlers and use Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z. Kit uses `createUndoStack` only for these replay-safe values. Text keeps browser editing history. Controlled values, model updates, navigation, sends and external effects are not replayed. SDK `observe` can listen for primitive changes; the playground shows one scoped listener. Kit does not persist an activity log.
+
+### Privacy and browser support
+
+The browser tools expose only Kit's filtered registry. Do not publish an unrestricted `createAgent` over the same document. It can inspect other DOM content and invoke SDK actions outside the Kit policy. The `kit-*` SDK primitives forward their actions to the same guarded dispatcher as WebMCP.
+
+- Registrations and calls check secure top-level context, document origin and caller origin when provided. Kit cannot authenticate a caller the browser does not identify. Treat tool inputs as untrusted and enforce application authorization in the host.
+- Labels are limited to common interface terms, otherwise a family caption. Only selected, checked, pressed, busy, expanded and invalid flags and numeric control ranges are shared, not field text, message bodies, URLs or the data model. Mark private subtrees `data-agent-hidden` or `data-agent-secret`, and person-only controls `data-agent-confirm`.
+- Writes require a fresh review in a native modal dialog, initially focused on Cancel, outside discovery. A trusted click with live user activation in the visible focused document is required. Synthetic events and arguments cannot grant approval. Kit checks liveness, arguments and the target again afterward. A label cannot reliably describe a callback's side effects. Explicitly mark sensitive host actions and keep payment, signing and send authorization in the host.
+- Known sensitive or destructive controls, credential edits, links, text submission, gesture-dependent handlers, capture, fullscreen, frame dispatch and edits on shared-model frames require direct human interaction. `FilePicker` has no DOM target: the person uses its visible trigger.
+- On the Chrome path with both `SubmitEvent.agentInvoked` and `respondWith`, eligible text setters also register isolated `<form toolname="…_propose">` proposals. These never wrap or prefill from the live field. Submission clears the proposal and requests the same review, never direct submission of the app's form.
+
+### SDK coverage
+
+The matrix uses the 56 SDK documentation families, not the number of package subpaths. **Existing** means the indicated SDK parts are bound in an existing Kit component, not that every SDK feature is supported. **New** is internal, not a new public export. **N/A** means no matching Kit interaction contract. Test names below refer to functions in `packages/kit/test/browser.mjs`.
+
+**23 existing, 1 new, 32 not applicable.** Web bindings live in [`src/react-native`](src/react-native): [`control-behavior.ts`](src/react-native/control-behavior.ts) for presses, ranges and history, [`field-behavior.ts`](src/react-native/field-behavior.ts) for text, [`calendar.web.ts`](src/react-native/calendar.web.ts) for dates, [`action-policy.ts`](src/react-native/action-policy.ts) for review and [`parts.web.ts`](src/react-native/parts.web.ts) for the remaining parts.
+
+| SDK family        | Status   | Kit binding and browser check, or reason                                                                |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| Accordion         | N/A      | No coordinated disclosure headings or panels.                                                           |
+| Alert Dialog      | New      | Internal approval dialog: role, initial focus, denial of scripted approval (`frameActions`).            |
+| Autocomplete      | N/A      | A choice filter narrows fixed options, not free-text suggestions.                                       |
+| Avatar            | Existing | Image avatar root, image and loading state (`moreParts`).                                               |
+| Button            | Existing | Button root (`frameActions`), keyboard activation of a modal trigger (`navigation`).                    |
+| Calendar          | Existing | DateTimeInput's date-time grid: arrow focus and day selection before Done (`moreParts`).                |
+| Carousel          | N/A      | Scrolling lists do not manage slides or rotation.                                                       |
+| Checkbox          | Existing | CheckBox: Space, checked state, change observation and undo/redo (`history`).                           |
+| Collapsible       | N/A      | No standalone disclosure panel.                                                                         |
+| Color Picker      | Existing | ColorPicker swatches: arrow focus and selection (`moreParts`). HSV dragging stays with Kit.             |
+| Combobox          | N/A      | ChoicePicker has a separate filter and inline choices, not an editable popup.                           |
+| Command           | N/A      | No command palette or command pages.                                                                    |
+| Date Input        | N/A      | No editable date segments. DateTimeInput opens a picker.                                                |
+| Date Picker       | Existing | DateTimeInput's date-only grid: arrow focus, Enter and close on pick (`moreParts`).                     |
+| Dialog            | Existing | Modal dialog content, keyboard open and Escape dismissal (`navigation`). Kit retains overlay ownership. |
+| Drawer            | N/A      | Menu sheets are modal choices, not movable drawer panels.                                               |
+| Field             | Existing | TextField control part on the actual input (`frameActions`).                                            |
+| File Input        | N/A      | FilePicker opens a platform chooser, not a mounted file input.                                          |
+| Hover Card        | N/A      | Tooltip has no interactive preview card.                                                                |
+| Image Cropper     | N/A      | Image displays content; no crop selection or editing.                                                   |
+| Input             | Existing | Single-line TextField: typing and verified controlled proposals (`frameActions`).                       |
+| Label             | Existing | TextField label forwards focus to its control (`frameActions`).                                         |
+| Listbox           | N/A      | ChoicePicker exposes radios, checkboxes or chips, not listbox options.                                  |
+| Menu              | Existing | DropdownMenu content and items: role, arrow focus and person-only deletion (`navigation`).              |
+| Menubar           | N/A      | No coordinated application menu bar.                                                                    |
+| Meter             | N/A      | No measurement gauge. Spinner indicates work, not a measured quantity.                                  |
+| Navigation Menu   | N/A      | No navigation panels or grouped site links.                                                             |
+| Number Input      | N/A      | Numeric TextField accepts a string, including incomplete edits, not a number stepper.                   |
+| OTP Input         | N/A      | No code slots. Credential entry stays with the person.                                                  |
+| Pagination        | N/A      | No page selector or paging controls.                                                                    |
+| Password Input    | Existing | Obscured TextField: masking, redaction and no setter or form (`frameActions`, `forms`).                 |
+| Popover           | N/A      | Anchored menus and tooltips have dedicated parts, not a general popover.                                |
+| Preferences       | N/A      | The host owns theme selection and storage. Kit has no preference editor.                                |
+| Progress          | Existing | Spinner: indeterminate progressbar (`navigation`).                                                      |
+| Radio             | Existing | Mutually exclusive ChoicePicker: group and row focus, checked state (`navigation`).                     |
+| Rating            | N/A      | No score picker or rating preview.                                                                      |
+| Resizable         | N/A      | No split panels or saved panel sizes.                                                                   |
+| Scroll Area       | Existing | Horizontal List viewport: overflow detection (`moreParts`), not app window scrolling.                   |
+| Segmented Control | Existing | Segmented Tabs: arrow focus and checked segment (`navigation`).                                         |
+| Select            | N/A      | No popup option selector. ChoicePicker renders inline.                                                  |
+| Separator         | Existing | Divider: separator role (`navigation`).                                                                 |
+| Slider            | Existing | Slider thumb input: model updates, arrow steps and readback (`frameActions`).                           |
+| Stepper           | N/A      | No multi-step task navigator. Clock buttons change numbers, not stages.                                 |
+| Switch            | Existing | Switch-style CheckBox: approved edits and A2UI model readback (`frameActions`).                         |
+| Tabs              | Existing | Underlined Tabs: list, tab, arrow focus and selection (`navigation`).                                   |
+| Textarea          | Existing | Multiline TextField: editing and redaction (`frameActions`).                                            |
+| Time Input        | N/A      | Hour and minute buttons adjust a draft, not editable time segments.                                     |
+| Timeline          | N/A      | List has no dated-event navigation contract.                                                            |
+| Toast             | N/A      | Notifications are an app capability, not a Kit toast queue.                                             |
+| Toggle            | Existing | ChoicePicker chips: pressed state after a click (`navigation`).                                         |
+| Token Input       | N/A      | Choice chips are not embedded tokens in an editor.                                                      |
+| Toolbar           | N/A      | Row is layout, not a composite focus group.                                                             |
+| Tooltip           | Existing | Tooltip content role (`navigation`). Kit positions the content.                                         |
+| Tree              | N/A      | No hierarchical selection or tree navigation control.                                                   |
+| Trigger Menu      | N/A      | No caret-triggered suggestion menu.                                                                     |
+| Waterfall         | N/A      | Chart has no request spans or nested trace rows.                                                        |
+
+### Run the checks
+
+From the repository root run `bun test --parallel packages/kit/test` and `bash scripts/check-source.sh`. For real browser checks start `bun run --cwd packages/kit storybook --host 127.0.0.1 --port 6006`. With Playwright and its Chromium binary available to the runner, run `node packages/kit/test/browser.mjs` and `node packages/kit/test/browser.mjs --trial`. `KIT_GALLERY` overrides the URL and `KIT_BROWSER` can point to an external Playwright module or a module exporting `launch()`. Both variants exercise real DOM events with instrumented browser registration APIs, not a live browser agent. The default run also opens the playground without an injected registrar. No browser harness is shipped to consumers.
 
 ## Design north star: A2UI first, ChatKit for the extras
 
