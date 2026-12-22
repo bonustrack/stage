@@ -5,11 +5,19 @@ import type { TextFieldProps } from './text-field.types';
 export const localToggles = new WeakSet<(value: boolean) => void>();
 
 const sensitive =
-  /pass(word|phrase|code)?|secret|credential|token|verification|payment|card|cvc|cvv|pin\b|otp|one.time|recovery|seed|private.key|mnemonic|cc-/i;
+  /pass(word|phrase|code)?|secret|credential|token|verification|payment|card|cvc|cvv|pin\b|otp|one.time|recovery|seed|private.key|mnemonic|cc-|message|composer|chat|mail.body|pass.key|api.key|auth.code|two.factor|direct.message|wallet|backup.phrase/i;
 
 function privateField(props: TextFieldProps): boolean {
   const { inputProps, name, label, placeholder, accessibility } = props;
-  const hints = [name, label, placeholder, accessibility?.label, inputProps?.autoComplete, inputProps?.textContentType];
+  const hints = [
+    name,
+    label,
+    placeholder,
+    accessibility?.label,
+    inputProps?.autoComplete,
+    inputProps?.textContentType,
+    inputProps?.accessibilityLabel,
+  ];
   return props.variant === 'obscured' || !!inputProps?.secureTextEntry || hints.some((hint) => hint && sensitive.test(hint));
 }
 
@@ -26,6 +34,7 @@ function editAction(props: TextFieldProps): KitAction {
     name: 'setValue',
     value: { type: 'string', maxLength },
     local: true,
+    read: () => value,
     accepts: (next) => typeof next === 'string' && validText(next, props.variant),
     run: (next) => {
       if (typeof next === 'string' && next !== value) onChangeText(next);

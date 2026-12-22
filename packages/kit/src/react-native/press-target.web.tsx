@@ -22,7 +22,7 @@ type LocalProps = Omit<PressableProps, 'onPress'> & { onPress?: () => void };
 
 export function localTarget(family: string, method: string) {
   return forwardRef<View, LocalProps>(function LocalTarget(props, ref) {
-    const action = { name: method, local: true, run: props.onPress };
+    const action = { name: method, local: true, run: props.onPress, selected: props.accessibilityState?.selected };
     const target = useActions(family, props.disabled || !props.onPress ? [] : [action], ref);
     return <Pressable {...props} ref={target} />;
   });

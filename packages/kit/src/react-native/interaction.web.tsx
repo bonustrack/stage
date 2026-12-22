@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import { available, invoke, validInput } from './action-policy';
 import type { FrameProps, KitAction } from './interaction.types';
+import { behavior } from './control-behavior';
 import { bindActions } from './ui-sdk';
 import { inputSchema, permitted, registerTool, type ToolResult } from './webmcp';
 
@@ -184,10 +185,22 @@ function connect(control: Control, view: Window) {
   };
 }
 
+interface Binding {
+  control: Control;
+  signature: string;
+  remove: () => void;
+  sync: () => void;
+}
+
+function same(previous: Binding, element: HTMLElement | null, frame: Frame | null, family: string, signature: string) {
+  const { control } = previous;
+  return control.element === element && control.frame === frame && control.family === family && previous.signature === signature;
+}
+
 export function useActions<T>(family: string, actions: KitAction[], ref?: Ref<T>): Ref<T> | undefined {
   const frame = useContext(FrameContext);
   const node = useRef<HTMLElement | null>(null);
-  const live = useRef<{ control: Control; signature: string; remove?: () => void } | null>(null);
+  const live = useRef<Binding | null>(null);
   const disconnect = useCallback(() => {
     live.current?.remove?.();
     live.current = null;
@@ -204,26 +217,32 @@ export function useActions<T>(family: string, actions: KitAction[], ref?: Ref<T>
   useLayoutEffect(() => {
     const element = node.current;
     const previous = live.current;
-    const signature = JSON.stringify(actions.map(({ name, value }) => [name, value]));
-    if (
-      previous &&
-      previous.control.element === element &&
-      previous.control.frame === frame &&
-      previous.control.family === family &&
-      previous.signature === signature
-    ) {
+    const signature = JSON.stringify(actions.map(({ name, value, reversible, step, field }) => [name, value, reversible, step, field]));
+    if (previous && same(previous, element, frame, family, signature)) {
       previous.control.actions = actions;
+      previous.sync();
       return;
     }
     disconnect();
     if (!element || !actions.length || frame?.disabled) return;
     const control = { frame, family, element, actions };
-    const remove = whileVisible(
+    const binding = behavior(control, `kit-b${handle()}`);
+    const hide = whileVisible(
       element,
       () => available(element) && (frame?.current() ?? true),
       (view) => connect(control, view),
     );
-    live.current = { control, remove, signature };
+    live.current = {
+      control,
+      signature,
+      sync: () => {
+        binding.sync();
+      },
+      remove() {
+        hide?.();
+        binding.destroy();
+      },
+    };
   });
   return actions.length ? attach : ref;
 }

@@ -113,6 +113,8 @@ export function CheckBox(props: CheckBoxProps): React.ReactElement {
       : [
           {
             name: 'setChecked',
+            read: () => checked,
+            reversible: value === undefined && !onChange,
             local: onChange !== undefined && localToggles.has(onChange),
             value: { type: 'boolean' },
             run: (next) => {

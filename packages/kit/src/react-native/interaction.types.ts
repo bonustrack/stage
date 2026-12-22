@@ -6,6 +6,11 @@ export interface KitAction {
   accepts?: (value: unknown) => boolean;
   run?: (value: unknown) => unknown;
   local?: boolean;
+  read?: () => boolean | number | string;
+  reversible?: boolean;
+  selected?: boolean;
+  field?: { label?: string; labelId?: string; invalid: boolean };
+  step?: number;
 }
 
 export type UseActions = <T>(family: string, actions: KitAction[], ref?: Ref<T>) => Ref<T> | undefined;

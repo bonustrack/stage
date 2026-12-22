@@ -87,6 +87,10 @@ function useDrag(props: SliderProps, update: (next: number) => void, latest: { c
   return { drag, responder };
 }
 
+function reversible(props: SliderProps) {
+  return props.value === undefined && !props.onChange && !props.onChangeEnd;
+}
+
 export function Slider(props: SliderProps): React.ReactElement {
   const { label, max, steps, checks, disabled = false, showValue = true, style, weight, accessibility } = props;
   const min = props.min ?? 0;
@@ -103,6 +107,9 @@ export function Slider(props: SliderProps): React.ReactElement {
       : [
           {
             name: 'setValue',
+            read: () => value,
+            reversible: reversible(props),
+            step: steps && steps > 0 ? (max - min) / steps : (max - min) / 100,
             local: true,
             value: { type: 'number', minimum: min, maximum: max },
             accepts: (next) =>

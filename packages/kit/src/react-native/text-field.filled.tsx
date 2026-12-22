@@ -77,7 +77,15 @@ function InsetFrame({ field, props, background }: { field: ReactNode; props: Tex
   );
 }
 
-function StackedFrame({ field, props, background }: { field: ReactNode; props: TextFieldProps; background: string }): React.ReactElement {
+function StackedFrame({
+  field,
+  props,
+  background,
+}: {
+  field: ReactNode;
+  props: TextFieldProps & { labelId?: string };
+  background: string;
+}): React.ReactElement {
   return (
     <Column
       background={background}
@@ -88,7 +96,7 @@ function StackedFrame({ field, props, background }: { field: ReactNode; props: T
     >
       {props.label === undefined ? null : (
         <Row align="center" gap={6}>
-          <Text text={props.label} size="xs" color="secondary" />
+          <Text nativeID={props.labelId} text={props.label} size="xs" color="secondary" />
           {props.labelTrailing}
         </Row>
       )}
@@ -105,7 +113,7 @@ function StackedFrame({ field, props, background }: { field: ReactNode; props: T
   );
 }
 
-export const FilledField = forwardRef<TextInput, TextFieldProps>(function FilledField(props, ref) {
+export const FilledField = forwardRef<TextInput, TextFieldProps & { labelId?: string }>(function FilledField(props, ref) {
   const palette = useKitPalette();
   const { hint, color } = resolveHint(props, palette);
   const rows = props.rows ?? 3;
