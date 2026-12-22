@@ -1,3 +1,4 @@
+import { usePart } from './parts';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -113,9 +114,11 @@ function PanelBody(bodyProps: { props: DialogProps; content: ReactNode }): React
 
 function Panel(panelProps: { props: DialogProps; scheme: Scheme; insetBottom: number; content: ReactNode }): ReactNode {
   const { props, scheme, insetBottom, content } = panelProps;
+  const panel = usePart('dialog');
   const handleColor = resolveOptionalColor(props.handleColor, scheme) ?? 'rgba(0,0,0,0.2)';
   return (
     <Pressable
+      ref={panel}
       onPress={
         props.fullBleedPanel
           ? undefined

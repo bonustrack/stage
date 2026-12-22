@@ -1,3 +1,4 @@
+import { usePart } from './parts';
 import type { ReactNode } from 'react';
 import { Platform, View, type ViewStyle } from 'react-native';
 import { OVERLAY_DROP_SHADOW, OVERLAY_SHADOW } from '../overlay.styles';
@@ -53,12 +54,13 @@ export function Tooltip({
   onBubbleWidth,
   style,
 }: TooltipProps): React.ReactElement {
+  const part = usePart('tooltip');
   const pal = useKitPaletteFor(dark);
   const fill = background ?? pal.border;
   const arrowBox = arrow === 'none' ? null : <View style={{ width: 0, height: 0, ...arrowStyle(arrow, fill) }} />;
   const arrowFirst = ARROW_FIRST.includes(arrow);
   return (
-    <View style={[{ flexDirection: arrow === 'left' ? 'row' : 'column', alignItems: 'center', ...SHAPE_SHADOW }, style]}>
+    <View ref={part} style={[{ flexDirection: arrow === 'left' ? 'row' : 'column', alignItems: 'center', ...SHAPE_SHADOW }, style]}>
       {arrowFirst ? arrowBox : null}
       <View
         style={{

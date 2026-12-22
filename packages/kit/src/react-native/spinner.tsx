@@ -1,3 +1,4 @@
+import { usePart } from './parts';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -60,11 +61,12 @@ export function Spinner(props: SpinnerProps): React.ReactElement {
   const rotate = useNativeRotation();
   const ring = <SpinnerRing size={size} color={color} gradientId={gradientId} />;
 
+  const part = usePart('progress');
   const a11y = accessibilityProps(accessibility);
   const box = { width: size, height: size, ...weightStyle(weight) };
   if (IS_WEB)
     return (
-      <View {...a11y} style={[box, webSpin.spin]}>
+      <View ref={part} accessibilityLabel="Loading" {...a11y} style={[box, webSpin.spin]}>
         {ring}
       </View>
     );

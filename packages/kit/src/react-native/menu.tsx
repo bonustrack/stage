@@ -1,3 +1,4 @@
+import { usePart } from './parts';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { ScrollView, View, type ViewStyle } from 'react-native';
 import { withAlpha } from '../badge';
@@ -47,7 +48,12 @@ export interface DropdownMenuProps {
 
 export function DropdownMenu({ children, dark, background, maxHeight, style }: DropdownMenuProps): React.ReactElement {
   const pal = useKitPaletteFor(dark);
-  const list = <View style={{ paddingVertical: DROPDOWN_MENU.padY }}>{children}</View>;
+  const group = usePart('menu', -1);
+  const list = (
+    <View ref={group} style={{ paddingVertical: DROPDOWN_MENU.padY }}>
+      {children}
+    </View>
+  );
   return (
     <View
       style={[

@@ -3,6 +3,7 @@ import { FONT_SIZE, fontName } from '../tokens';
 import { ControlSheet } from './control-trigger';
 import { buildCells, MONTHS, toISODate, wrapClock, type DateTimeMode } from './date-time-input.model';
 import { Icon } from './icon';
+import { useCalendar } from './parts';
 import { localTarget } from './press-target';
 
 const PickDay = localTarget('calendar', 'pick');
@@ -101,6 +102,9 @@ function MonthHeader(props: { month: number; year: number; head: string; onShift
 }
 
 function Calendar(props: {
+  mode: DateTimeMode;
+  min?: string;
+  max?: string;
   view: Date;
   selDate: Date | null;
   colors: SheetColors;
@@ -109,6 +113,7 @@ function Calendar(props: {
   onShift: (delta: number) => void;
 }): React.ReactElement {
   const { view, selDate, colors, inRange, onPick, onShift } = props;
+  const grid = useCalendar(props);
   const cells = buildCells(view.getFullYear(), view.getMonth());
   return (
     <>
@@ -120,7 +125,7 @@ function Calendar(props: {
           </View>
         ))}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      <View ref={grid} style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {cells.map((d, i) => (
           <DayCell key={i} d={d} selDate={selDate} inRange={inRange} onPick={onPick} colors={colors} />
         ))}
@@ -215,6 +220,8 @@ function TimeRow(props: {
 }
 
 export interface DateTimeSheetProps {
+  min?: string;
+  max?: string;
   open: boolean;
   mode: DateTimeMode;
   view: Date;
@@ -235,6 +242,9 @@ export function DateTimeSheet(props: DateTimeSheetProps): React.ReactElement {
     <ControlSheet open={open} onClose={onClose} panelStyle={{ backgroundColor: colors.sheetBg, borderRadius: 16, padding: 16 }}>
       {mode === 'time' ? null : (
         <Calendar
+          mode={mode}
+          min={props.min}
+          max={props.max}
           view={props.view}
           selDate={props.selDate}
           colors={colors}

@@ -1,3 +1,4 @@
+import { usePart } from './parts';
 import { useState, type ReactNode } from 'react';
 import { Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
 import { surfaceColor } from '../layout';
@@ -79,9 +80,10 @@ export function Tabs(props: TabsProps): React.ReactElement {
     if (selectedIndex === undefined) setInternal(index);
     onChange?.(index);
   };
+  const group = usePart(underline ? 'tabs' : 'segmented', current, select);
   const content = tabs[current]?.child;
   const bar = (
-    <View style={trackStyle(underline, c)} accessibilityRole="tablist">
+    <View ref={group} style={trackStyle(underline, c)} accessibilityRole="tablist">
       {tabs.map((tab, index) => {
         const selected = index === current;
         const color = selected ? c.activeText : c.text;

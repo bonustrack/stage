@@ -10,6 +10,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { useAvatar } from './parts';
 import { flushBleed } from '../layout';
 import { BLOCK_RADIUS_DEFAULT, type RadiusValue } from '../tokens';
 import { accessibilityProps, type A2uiCommonProps } from './a2ui-props';
@@ -131,6 +132,7 @@ function imageBox(props: ImageProps): ImageStyle {
 
 export function Image(props: ImageProps): React.ReactElement {
   const { url, headers, description, fit = 'fill', style, resizeMethod, resizeMultiplier, onLoad, onError, accessibility } = props;
+  const target = useAvatar(props.variant === 'avatar');
   const base = imageBox(props);
   const flattened = style === undefined ? base : StyleSheet.flatten([base, style]);
   if (url.trim() === '') {
@@ -138,6 +140,7 @@ export function Image(props: ImageProps): React.ReactElement {
   }
   return (
     <RNImage
+      ref={target}
       source={headers ? { uri: url, headers } : { uri: url }}
       resizeMode={FIT[fit]}
       resizeMethod={resizeMethod}
