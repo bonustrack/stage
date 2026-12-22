@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { invoke, validInput } from '../src/react-native/action-policy';
+import { discover } from '../src/react-native/agent-registry';
 import { fieldActions } from '../src/react-native/field-actions';
 import type { KitAction } from '../src/react-native/interaction.types';
 import { pressAction } from '../src/react-native/press-action';
@@ -66,6 +67,32 @@ describe('named WebMCP tools', () => {
     });
   }
 
+  test('shares the aggregate tools until the last target leaves and never revives retained calls', async () => {
+    const { view, registered } = browser(true, false);
+    Object.assign(view.document, { defaultView: view });
+    const mount = (ref: string) =>
+      discover(view, {
+        ref,
+        component: 'button',
+        element: { getAttribute: () => null, textContent: 'private message content' } as unknown as HTMLElement,
+        actions: () => [{ name: 'activate' }],
+        current: () => true,
+        execute: tool.execute,
+      });
+    const first = mount('kit_c1');
+    const second = mount('kit_c2');
+    expect([...registered.keys()].sort()).toEqual(['act', 'query', 'snapshot']);
+    const snapshot = registered.get('snapshot');
+    first();
+    expect(await snapshot?.execute({})).toMatchObject({ status: 'ready', components: [{ ref: 'kit_c2', label: 'Button' }] });
+    second();
+    expect(registered.size).toBe(0);
+    const third = mount('kit_c3');
+    expect(await snapshot?.execute({})).toEqual({ status: 'stale' });
+    expect(await registered.get('snapshot')?.execute({})).toMatchObject({ status: 'ready', components: [{ ref: 'kit_c3' }] });
+    third();
+  });
+
   test('refuses missing APIs, insecure, opaque and embedded documents', async () => {
     const unsupported = browser(false, false);
     expect(await registerTool(unsupported.view, tool, new AbortController())).toBe(false);
@@ -124,6 +151,20 @@ describe('shared SDK and WebMCP action policy', () => {
     expect(fieldActions({ variant: 'obscured' })).toEqual([{ name: 'edit' }]);
   });
 
+  test('excludes private messages, PINs, recovery details and autofill fields from setters', () => {
+    for (const props of [
+      { label: 'Chat message' },
+      { placeholder: 'Message' },
+      { name: 'composer' },
+      { accessibility: { label: 'Wallet backup phrase' } },
+      { inputProps: { accessibilityLabel: 'Private key' } },
+      { inputProps: { autoComplete: 'one-time-code' as const } },
+      { inputProps: { secureTextEntry: true } },
+    ]) {
+      expect(fieldActions({ ...props, value: 'private', onChangeText: String, onSubmit: String })).toEqual([{ name: 'edit' }]);
+    }
+  });
+
   test('constrains writes to the field contract and does not synthesize a press event', () => {
     const [action] = fieldActions({ value: 'private', maxLength: 5, variant: 'number', onChangeText: String });
     if (!action) throw new Error('Missing field action');
@@ -131,6 +172,44 @@ describe('shared SDK and WebMCP action policy', () => {
     expect(validInput(action, { value: '1.25' })).toBe(true);
     for (const value of ['300000', 'abc', '1\n', String.fromCodePoint(0x202e), 4]) expect(validInput(action, { value })).toBe(false);
     expect(pressAction('activate', (event) => event.nativeEvent).run).toBeUndefined();
+  });
+
+  test('leaves payments, signatures, sends, deletion and shared-model writes to a person', async () => {
+    let calls = 0;
+    for (const label of [
+      'Pay now',
+      'Confirm payment',
+      'Sign transaction',
+      'Send message',
+      'Delete account',
+      'Withdraw',
+      'Remove contact',
+      'Transfer ETH',
+      'Revoke permission',
+    ]) {
+      const element = {
+        isConnected: true,
+        closest: () => null,
+        matches: () => false,
+        getAttribute: () => null,
+        textContent: label,
+        ownerDocument: { querySelector: () => null },
+      } as unknown as HTMLElement;
+      const request = {
+        element,
+        family: 'button',
+        signals: [],
+        inFrame: false,
+        current: () => true,
+        action: pressAction('activate', () => ++calls),
+      };
+      expect(await invoke(request, {})).toEqual({ status: 'needs-person' });
+      element.textContent = 'Edit';
+      expect(await invoke({ ...request, inFrame: true, sharesModel: true, action: { ...request.action, local: true } }, {})).toEqual({
+        status: 'needs-person',
+      });
+    }
+    expect(calls).toBe(0);
   });
 
   test('stale actions, canceled requests and unsafe frame dispatch never call the host', async () => {
