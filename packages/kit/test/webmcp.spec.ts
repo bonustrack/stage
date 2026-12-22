@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { invoke, validInput } from '../src/react-native/action-policy';
-import { discover } from '../src/react-native/agent-registry';
+import { discover, safeLabel } from '../src/react-native/agent-registry';
 import { fieldActions } from '../src/react-native/field-actions';
 import type { KitAction } from '../src/react-native/interaction.types';
 import { pressAction } from '../src/react-native/press-action';
@@ -66,6 +66,14 @@ describe('named WebMCP tools', () => {
       expect(await descriptor.execute({})).toEqual({ status: 'stale' });
     });
   }
+
+  test('names navigation controls without disclosing personalized labels', () => {
+    const control = (label: string) => ({ getAttribute: (name: string) => (name === 'aria-label' ? label : null) }) as HTMLElement;
+    expect(safeLabel('pressable', control('Stage home'))).toBe('Stage home');
+    expect(safeLabel('button', control('Get started'))).toBe('Get started');
+    expect(safeLabel('pressable', control('Morgan home'))).toBe('Press target');
+    expect(safeLabel('button', control('Get started with user@example.org'))).toBe('Button');
+  });
 
   test('shares the aggregate tools until the last target leaves and never revives retained calls', async () => {
     const { view, registered } = browser(true, false);

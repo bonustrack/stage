@@ -32,11 +32,13 @@ const captions = new Map([
 ]);
 const publicLabel =
   /^(?:add|apply|back|cancel|clear|close|confirm|copy|create|delete|done|edit|filter|filter options|hide|more|next|no|notifications|open|pause|play|previous|refresh|remove|reset|save|search|select|send|settings|show|sign|submit|toggle|volume|yes)(?: (?:all|menu|options|changes|dialog|notifications|settings))?$/i;
+const navigationLabel = /^(?:clear search|continue|get started|go back|home|sign in|sign out|sign up|stage home)$/i;
 
 export function safeLabel(component: string, element: HTMLElement): string {
   const label =
     element.getAttribute('aria-label') ?? element.getAttribute('placeholder') ?? (component === 'button' ? element.textContent : '');
-  if (label && publicLabel.test(label.trim())) return label.trim();
+  const text = label?.trim();
+  if (text && (publicLabel.test(text) || navigationLabel.test(text))) return text;
   return captions.get(component) ?? component.replaceAll('-', ' ').replace(/^./, (letter) => letter.toUpperCase());
 }
 
