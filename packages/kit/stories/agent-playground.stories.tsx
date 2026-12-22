@@ -1,9 +1,8 @@
-import { observe } from '@ui-sdk/core/observe';
 import { useEffect, useMemo, useState } from 'react';
 import type { Story } from '../gallery/story';
 import { createA2uiClient } from '../src/a2ui/client';
 import { A2uiSurface } from '../src/react-native/a2ui-surface';
-import { kitAgent } from '../src/react-native/agent-registry';
+import { loadBindings, withBindings } from '../src/react-native/load-bindings.web';
 import { Button } from '../src/react-native/button';
 import { CheckBox } from '../src/react-native/check-box';
 import { Column } from '../src/react-native/column';
@@ -46,11 +45,13 @@ function Observation() {
   const [last, setLast] = useState('No changes yet');
   useEffect(
     () =>
-      observe(
-        ({ component, key, source }) => {
-          if (['checkbox', 'switch', 'slider', 'input', 'textarea'].includes(component)) setLast(`${component}.${key} (${source})`);
-        },
-        { within: () => document.getElementById('kit-sample') },
+      withBindings(({ observe }) =>
+        observe(
+          ({ component, key, source }) => {
+            if (['checkbox', 'switch', 'slider', 'input', 'textarea'].includes(component)) setLast(`${component}.${key} (${source})`);
+          },
+          { within: () => document.getElementById('kit-sample') },
+        ),
       ),
     [],
   );
@@ -63,6 +64,12 @@ export const Controls: Story = () => {
   const [mounted, setMounted] = useState(true);
   const [summary, setSummary] = useState(false);
   const request = async (write: boolean) => {
+    const bindings = await loadBindings();
+    if (!bindings) {
+      setOutput('Web interactions are unavailable.');
+      return;
+    }
+    const { kitAgent } = bindings;
     const frames = await kitAgent(document, 'query', { kind: 'frame' });
     const frame = frames.components?.[0];
     if (!frame || !('ref' in frame)) return;

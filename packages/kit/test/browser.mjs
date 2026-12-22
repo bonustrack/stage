@@ -325,6 +325,46 @@ async function moreParts() {
   }
 }
 
+const chunk = /\/bindings\.web(?:-[\w-]+\.js|\.ts)(?:\?.*)?$/;
+
+async function unavailable() {
+  await page.route(chunk, (route) => route.abort());
+  await page.goto(`${url}/?offline#/agent-playground--controls`, { waitUntil: 'domcontentloaded' });
+  await button('Inspect').click();
+  await page.getByText('Web interactions are unavailable.').waitFor();
+  const local = page.getByRole('checkbox', { name: 'Local preference' });
+  await local.click();
+  assert.equal(await local.getAttribute('aria-checked'), 'true');
+  assert.equal(await page.evaluate(() => window.tools.size), 0);
+  await page.unroute(chunk);
+}
+
+async function coldStart() {
+  const gate = Promise.withResolvers();
+  await page.route(chunk, async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  await page.goto(`${url}/#/agent-playground--controls`, { waitUntil: 'domcontentloaded' });
+  const old = await page.getByRole('switch', { name: 'Notifications' }).elementHandle();
+  try {
+    assert.equal(await page.evaluate(() => window.tools.size), 0);
+    assert.equal(await page.locator('input[type=password]').count(), 1);
+    await button('Unmount').click();
+    await button('Mount').click();
+    await button('Model: 70').click();
+    await page.getByRole('checkbox', { name: 'Local preference' }).click();
+  } finally {
+    gate.resolve();
+  }
+  await page.waitForFunction(() => window.tools.has('query'));
+  await page.unroute(chunk);
+  assert.equal(await old.getAttribute('data-slot'), null);
+  assert.equal((await query({ kind: 'frame' })).components.length, 1);
+  assert.equal((await query({ kind: 'slider' })).components[0].value, 70);
+  assert.equal(await page.getByRole('checkbox', { name: 'Local preference' }).getAttribute('aria-checked'), 'true');
+}
+
 async function noApi() {
   const plain = await browser.newPage();
   plain.on('pageerror', (error) => errors.push(error.message));
@@ -339,6 +379,8 @@ async function noApi() {
 
 try {
   await instrument(trial);
+  await unavailable();
+  await coldStart();
   await frameActions();
   await surfaces();
   await history();

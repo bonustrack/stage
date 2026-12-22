@@ -10,7 +10,7 @@ Style logic lives in framework-free core modules (`text.styles.ts`, `button.styl
 
 ## Web interactions
 
-Kit binds [UI SDK](https://ui-sdk.dev/docs) (`@ui-sdk/core` 0.1.0-beta.26) to the existing React Native Web elements. Keep web extensions first (`.web.tsx` before `.tsx`, `.web.ts` before `.ts`), as Metro and the gallery do. No additional provider, registration code, browser extension or model is needed. Native keeps its original press targets and refs. The framework-free A2UI client does not need React or a DOM.
+Kit binds [UI SDK](https://ui-sdk.dev/docs) (`@ui-sdk/core` 0.1.0-beta.26) to the existing React Native Web elements. Keep web extensions first (`.web.tsx` before `.tsx`, `.web.ts` before `.ts`), as Metro and the gallery do. No additional provider, registration code, browser extension or model is needed. The first mounted web control or frame loads the SDK bindings in a shared dynamic import. Regular Kit controls render immediately. Once loaded, the bindings use the latest state and skip anything already unmounted. If loading fails, Kit controls remain usable without SDK enhancements or browser tools. Native keeps its original press targets and refs. The framework-free A2UI client does not need React or a DOM.
 
 Open **Agent Playground** in the Kit gallery (`#/agent-playground--controls`). Inspect a frame, change Volume with an arrow key, send the local model update, request a toggle, or unmount it. The playground uses the same policy and dispatcher as the browser tools. It shows the last SDK change without its value. A local checkbox demonstrates undo; the controlled Settings checkbox demonstrates a host declining a request.
 
@@ -55,7 +55,7 @@ The browser tools expose only Kit's filtered registry. Do not publish an unrestr
 
 The matrix uses the 56 SDK documentation families, not the number of package subpaths. **Existing** means the indicated SDK parts are bound in an existing Kit component, not that every SDK feature is supported. **New** is internal, not a new public export. **N/A** means no matching Kit interaction contract. Test names below refer to functions in `packages/kit/test/browser.mjs`.
 
-**23 existing, 1 new, 32 not applicable.** Web bindings live in [`src/react-native`](src/react-native): [`control-behavior.ts`](src/react-native/control-behavior.ts) for presses, ranges and history, [`field-behavior.ts`](src/react-native/field-behavior.ts) for text, [`calendar.web.ts`](src/react-native/calendar.web.ts) for dates, [`action-policy.ts`](src/react-native/action-policy.ts) for review and [`parts.web.ts`](src/react-native/parts.web.ts) for the remaining parts.
+**23 existing, 1 new, 32 not applicable.** Web bindings live in [`src/react-native`](src/react-native): [`control-behavior.ts`](src/react-native/control-behavior.ts) for presses, ranges and history, [`field-behavior.ts`](src/react-native/field-behavior.ts) for text, [`calendar.web.ts`](src/react-native/calendar.web.ts) for dates, [`action-policy.ts`](src/react-native/action-policy.ts) for review and [`part-bindings.ts`](src/react-native/part-bindings.ts) for the remaining parts.
 
 | SDK family        | Status   | Kit binding and browser check, or reason                                                                |
 | ----------------- | -------- | ------------------------------------------------------------------------------------------------------- |

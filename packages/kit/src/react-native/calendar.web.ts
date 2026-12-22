@@ -1,5 +1,3 @@
-import { useId, useLayoutEffect, useRef } from 'react';
-import type { View } from 'react-native';
 import type { PrimitiveInstance } from '@ui-sdk/core';
 import { calendar } from '@ui-sdk/core/calendar';
 import { datePicker } from '@ui-sdk/core/date-picker';
@@ -36,26 +34,18 @@ function picker(id: string, props: Parameters<UseCalendar>[0], focus: { current:
   return props.mode === 'date' ? datePicker({ ...options, open: true }) : calendar(options);
 }
 
-export const useCalendar: UseCalendar = (props) => {
-  const id = useId();
-  const ref = useRef<View>(null);
-  const focus = useRef<string | null>(null);
-  useLayoutEffect(() => {
-    const grid = ref.current;
-    if (!(grid instanceof HTMLElement)) return;
-    const instance: PrimitiveInstance = picker(id, props, focus);
-    const remove = [mountPart(grid, instance.part('grid', { offset: 0 }))];
-    for (const cell of grid.querySelectorAll<HTMLElement>(':scope > [aria-label]')) {
-      const value = cell.getAttribute('aria-label');
-      if (!value || !limit(value)) continue;
-      remove.push(mountPart(cell, instance.part('day', { value, offset: 0 })));
-      if (focus.current === value) cell.focus();
-    }
-    focus.current = null;
-    return () => {
-      for (const detach of remove.reverse()) detach();
-      instance.destroy();
-    };
-  }, [props, id]);
-  return ref;
-};
+export function mountCalendar(grid: HTMLElement, id: string, props: Parameters<UseCalendar>[0], focus: { current: string | null }) {
+  const instance: PrimitiveInstance = picker(id, props, focus);
+  const remove = [mountPart(grid, instance.part('grid', { offset: 0 }))];
+  for (const cell of grid.querySelectorAll<HTMLElement>(':scope > [aria-label]')) {
+    const value = cell.getAttribute('aria-label');
+    if (!value || !limit(value)) continue;
+    remove.push(mountPart(cell, instance.part('day', { value, offset: 0 })));
+    if (focus.current === value) cell.focus();
+  }
+  focus.current = null;
+  return () => {
+    for (const detach of remove.reverse()) detach();
+    instance.destroy();
+  };
+}

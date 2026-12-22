@@ -13,7 +13,7 @@ test('native Kit entrypoints never load the UI SDK or browser registration code'
   expect(paths.some((path) => path.endsWith('/press-target.ts'))).toBe(true);
   expect(
     paths.filter((path) =>
-      /\/(?:interaction\.web|press-target\.web|parts\.web|calendar\.web|webmcp|ui-sdk|action-policy|form-tool|agent-registry|sdk-parts|field-behavior|control-behavior)\.tsx?$/.test(
+      /\/(?:[^/]+\.web|part-bindings|webmcp|ui-sdk|action-policy|form-tool|agent-registry|sdk-parts|field-behavior|control-behavior)\.tsx?$/.test(
         path,
       ),
     ),

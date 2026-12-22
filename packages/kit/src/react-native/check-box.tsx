@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text as RNText, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text as RNText, View, type ViewStyle } from 'react-native';
 import type { ValidationResult } from '../a2ui/protocol';
 import { styleList } from '../control.styles';
 import { FONT_SIZE, fontName } from '../tokens';
@@ -130,6 +130,7 @@ export function CheckBox(props: CheckBoxProps): React.ReactElement {
           ref={target}
           accessibilityRole={isSwitch ? 'switch' : 'checkbox'}
           accessibilityState={{ checked, disabled }}
+          aria-checked={Platform.OS === 'web' ? checked : undefined}
           accessibilityLabel={label ?? name}
           {...accessibilityProps(accessibility)}
           disabled={disabled}
