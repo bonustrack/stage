@@ -23,7 +23,8 @@ export function wrapPrimitive(instance: PrimitiveInstance): MountedSdk {
   return {
     mount(element, slot, props, owned) {
       try {
-        const part: Part = instance.part(slot, props);
+        const nextProps = slot === 'content' ? { inline: true, ...props } : props;
+        const part: Part = instance.part(slot, nextProps);
         return mountPart(element, part, owned);
       } catch {
         return undefined;

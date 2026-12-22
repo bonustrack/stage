@@ -388,7 +388,7 @@ try {
   await rejected();
   await navigation();
   await moreParts();
-  await runUiSdkChecks({ page, story, query, button });
+  await runUiSdkChecks({ page, url, story, query, button });
   if (!trial) await noApi();
   assert.deepEqual(errors, []);
   console.log('Kit browser checks passed');

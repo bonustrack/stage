@@ -98,7 +98,23 @@ async function uiSdkData({ page, story }) {
   await page.getByText('GET /kit/status').waitFor();
 }
 
+async function homeLayout({ page, url }) {
+  await page.goto(url, { timeout: 90000, waitUntil: 'domcontentloaded' });
+  await page.locator('[data-slot=menu-content]').first().waitFor({ state: 'attached' });
+  await page.waitForTimeout(300);
+  const state = await page.evaluate(() => {
+    const popovers = document.querySelectorAll('[popover]').length;
+    const menu = document.querySelector('[data-slot=menu-content]')?.getBoundingClientRect();
+    const toast = document.querySelector('[data-slot=toast-region]')?.getBoundingClientRect();
+    return { popovers, menuLeft: menu?.left ?? 0, toastLeft: toast?.left ?? 0 };
+  });
+  assert.equal(state.popovers, 0);
+  assert.ok(state.menuLeft > 240, `Expected menu inside Home card, got left=${state.menuLeft}`);
+  assert.ok(state.toastLeft > 240, `Expected toast inside Home card, got left=${state.toastLeft}`);
+}
+
 export async function runUiSdkChecks(ctx) {
+  await homeLayout(ctx);
   await uiSdkDisclosure(ctx);
   await uiSdkForms(ctx);
   await uiSdkSelection(ctx);
