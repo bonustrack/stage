@@ -8,7 +8,7 @@ import { inputSchema, permitted, registerTool, type ToolResult } from './webmcp'
 
 export { observe } from '@ui-sdk/core/observe';
 export { kitAgent };
-export { mountCalendar } from './calendar.web';
+export { mountCalendar } from './calendar-behavior.web';
 export { mountAvatar, mountDisplay, mountSwatches, mountViewport } from './part-bindings';
 
 export interface Frame extends Omit<FrameProps, 'children' | 'owner'> {
