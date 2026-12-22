@@ -9,8 +9,11 @@ test('native Kit entrypoints never load the UI SDK or browser registration code'
   if (!build.metafile) throw new Error('Missing import graph');
   const { inputs } = build.metafile;
   const paths = Object.keys(inputs);
-  expect(paths.some((path) => path.endsWith('/interaction.tsx'))).toBe(true);
-  expect(paths.some((path) => path.endsWith('/press-target.ts'))).toBe(true);
+  for (const seam of ['interaction.tsx', 'press-target.tsx', 'parts.ts']) {
+    expect(paths.some((path) => path.endsWith(`/${seam}`))).toBe(true);
+    const metroWebOverride = seam.replace('.', '.web.');
+    expect(await Bun.file(resolve(import.meta.dir, '../src/react-native', metroWebOverride)).exists()).toBe(true);
+  }
   expect(
     paths.filter((path) =>
       /\/(?:[^/]+\.web|part-bindings|webmcp|ui-sdk|action-policy|form-tool|agent-registry|sdk-parts|field-behavior|control-behavior)\.tsx?$/.test(
@@ -18,7 +21,6 @@ test('native Kit entrypoints never load the UI SDK or browser registration code'
       ),
     ),
   ).toEqual([]);
-  expect(paths.some((path) => path.endsWith('/parts.ts'))).toBe(true);
   const imports = Object.values(inputs).flatMap((file) => file.imports.map(({ path }) => path));
   expect(imports.filter((path) => path.startsWith('@ui-sdk/'))).toEqual([]);
 });
