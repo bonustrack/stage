@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { A2uiClient } from '../a2ui/client';
 import { ROOT_SCOPE, isCheckRuleList, toBoolean, type Scope } from '../a2ui/evaluate';
 import { getAt, resolveScopedPath } from '../a2ui/pointer';
@@ -29,6 +29,7 @@ import {
   type RenderContext,
   type SurfaceContextValue,
 } from './a2ui-context';
+import { InteractionFrame } from './interaction';
 import { KIT_RENDERERS } from './a2ui-renderers';
 import { SortableHandle, SortableScope } from './sortable';
 import { useContentColor } from './content-color';
@@ -65,6 +66,10 @@ export function A2uiSurface({
 }: A2uiSurfaceProps): React.ReactElement | null {
   const version = useSurfaceVersion(client, surfaceId);
   const surface = client.surface(surfaceId);
+  const current = useCallback(
+    () => client.surface(surfaceId) === surface && surface?.version === version,
+    [client, surfaceId, surface, version],
+  );
   const renderable = useMemo(
     () => surface !== undefined && fitsRenderLimits(surface, client.registry, limits),
     [surface, client, version, limits],
@@ -82,7 +87,9 @@ export function A2uiSurface({
   const root = <A2uiNode key={version < 0 ? 'none' : 'root'} id={ROOT_ID} scope={ROOT_SCOPE} />;
   return (
     <SurfaceContext.Provider value={value}>
-      {hasSortableList(surface.components.values()) ? <SortableScope style={SORT_SCOPE}>{root}</SortableScope> : root}
+      <InteractionFrame owner={surface} sharesModel={surface.sendDataModel} revision={version} current={current} disabled={disabled}>
+        {hasSortableList(surface.components.values()) ? <SortableScope style={SORT_SCOPE}>{root}</SortableScope> : root}
+      </InteractionFrame>
     </SurfaceContext.Provider>
   );
 }

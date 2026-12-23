@@ -7,6 +7,11 @@ import { IconCrossMedium } from '@central-icons-react-native/round-outlined-radi
 import type { ValidationResult } from '../a2ui/protocol';
 import { firstCheckMessage, weightStyle } from './a2ui-props';
 import { Text } from './text';
+import { localTarget } from './press-target';
+
+const Dismiss = localTarget('date', 'dismiss');
+const Open = localTarget('date', 'open');
+const Clear = localTarget('date', 'clear');
 
 export function WithChecks({
   checks,
@@ -59,11 +64,11 @@ export function ControlSheet({
 }): React.ReactElement {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 }} onPress={onClose}>
+      <Dismiss style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 }} onPress={onClose}>
         <Pressable style={panelStyle} onPress={() => undefined}>
           {children}
         </Pressable>
-      </Pressable>
+      </Dismiss>
     </Modal>
   );
 }
@@ -88,7 +93,7 @@ export function ControlTrigger(props: ControlTriggerProps): React.ReactElement {
     triggerRef,
   } = props;
   return (
-    <Pressable
+    <Open
       ref={triggerRef}
       accessibilityRole="button"
       accessibilityLabel={name}
@@ -101,11 +106,11 @@ export function ControlTrigger(props: ControlTriggerProps): React.ReactElement {
         {label}
       </RNText>
       {clearable && hasValue ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Clear" onPress={onClear} hitSlop={8}>
+        <Clear accessibilityRole="button" accessibilityLabel="Clear" onPress={onClear} hitSlop={8}>
           <Glyph icon={IconCrossMedium} size={16} color={placeholderColor} />
-        </Pressable>
+        </Clear>
       ) : null}
       <Glyph icon={icon} size={16} color={placeholderColor} />
-    </Pressable>
+    </Open>
   );
 }

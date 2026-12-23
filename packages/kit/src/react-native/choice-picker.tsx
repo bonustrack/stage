@@ -1,5 +1,6 @@
+import { usePart } from './parts';
 import { useState } from 'react';
-import { Pressable, Text as RNText, View, type ViewStyle } from 'react-native';
+import { Text as RNText, View, type ViewStyle } from 'react-native';
 import type { ValidationResult } from '../a2ui/protocol';
 import { styleList } from '../control.styles';
 import { FONT_SIZE, fontName } from '../tokens';
@@ -9,6 +10,9 @@ import { WithChecks } from './control-trigger';
 import { TextField } from './text-field';
 import { useKitScheme } from './theme-context';
 import { loadKitFonts } from './fonts.load';
+import { localTarget } from './press-target';
+
+const Pressable = localTarget('choice', 'select');
 
 loadKitFonts();
 
@@ -163,6 +167,14 @@ export function ChoicePicker(props: ChoicePickerProps): React.ReactElement {
   const chips = displayStyle === 'chips';
   const multiple = props.variant === 'multipleSelection';
   const shown = filterable === true ? filterOptions(options, query) : options;
+  const group = usePart(
+    !multiple && !chips ? 'radio' : undefined,
+    shown.findIndex((option) => selected.includes(option.value)),
+    (index) => {
+      const option = shown[index];
+      if (option) pick(option.value);
+    },
+  );
   return (
     <WithChecks checks={checks} weight={weight}>
       {(rootStyle) => (
@@ -177,7 +189,7 @@ export function ChoicePicker(props: ChoicePickerProps): React.ReactElement {
           {filterable === true ? (
             <TextField value={query} onChangeText={setQuery} placeholder="Filter options" dark={dark} disabled={disabled} />
           ) : null}
-          <View style={containerStyle(chips, direction)}>
+          <View ref={group} style={containerStyle(chips, direction)}>
             {shown.map((option) => {
               const view: OptionViewProps = {
                 option,

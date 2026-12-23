@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { useViewport } from './parts';
 import { Platform, ScrollView, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { FLEX_ALIGN, spacingEntries, type SpacingValue } from '../layout';
 import { accessibilityProps, weightStyle, type A2uiCommonProps } from './a2ui-props';
@@ -24,6 +25,7 @@ function contentStyle(align: ListAlign | undefined, gap: number | undefined, pad
 
 export const List = forwardRef<ScrollView, ListProps>(function List(props, ref) {
   const { children, direction = 'vertical', align, gap, padding, style, weight, accessibility, contentContainerStyle, ...rest } = props;
+  const viewport = useViewport(ref);
   return (
     <ScrollView
       horizontal={direction === 'horizontal'}
@@ -31,7 +33,7 @@ export const List = forwardRef<ScrollView, ListProps>(function List(props, ref) 
       showsHorizontalScrollIndicator={INDICATORS_BY_DEFAULT}
       {...accessibilityProps(accessibility)}
       {...rest}
-      ref={ref}
+      ref={viewport}
       style={[weightStyle(weight), style]}
       contentContainerStyle={[contentStyle(align, gap, padding), contentContainerStyle]}
     >

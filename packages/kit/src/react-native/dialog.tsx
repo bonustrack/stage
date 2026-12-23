@@ -1,3 +1,4 @@
+import { usePart } from './parts';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -5,6 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { resolveBoxRadius, resolveOptionalColor, type Color, type RadiusValue, type Scheme } from '../tokens';
 import { spacingEntries, type SpacingValue } from '../layout';
 import { useKitScheme } from './theme-context';
+import { localTarget } from './press-target';
+
+const Dismiss = localTarget('dialog', 'dismiss');
 
 export type DialogSide = 'center' | 'bottom' | 'end';
 
@@ -110,9 +114,11 @@ function PanelBody(bodyProps: { props: DialogProps; content: ReactNode }): React
 
 function Panel(panelProps: { props: DialogProps; scheme: Scheme; insetBottom: number; content: ReactNode }): ReactNode {
   const { props, scheme, insetBottom, content } = panelProps;
+  const panel = usePart('dialog');
   const handleColor = resolveOptionalColor(props.handleColor, scheme) ?? 'rgba(0,0,0,0.2)';
   return (
     <Pressable
+      ref={panel}
       onPress={
         props.fullBleedPanel
           ? undefined
@@ -149,9 +155,7 @@ export function Dialog(props: DialogProps): ReactNode {
         backdrop ? { backgroundColor: resolveOptionalColor(props.backdropColor, scheme) ?? 'rgba(0,0,0,0.5)' } : null,
       ]}
     >
-      {backdrop ? (
-        <Pressable accessible={false} focusable={false} onPress={close} style={[StyleSheet.absoluteFill, NO_FOCUS_RING]} />
-      ) : null}
+      {backdrop ? <Dismiss accessible={false} focusable={false} onPress={close} style={[StyleSheet.absoluteFill, NO_FOCUS_RING]} /> : null}
       <Panel props={props} scheme={scheme} insetBottom={insets.bottom} content={children} />
     </KeyboardAvoidingView>
   );

@@ -1,10 +1,14 @@
+import { usePart } from './parts';
 import { useState, type ReactNode } from 'react';
-import { Pressable, Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
+import { Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
 import { surfaceColor } from '../layout';
 import { FONT_SIZE, RADIUS_SCALE, fontName, kitPalette, type Scheme } from '../tokens';
 import { accessibilityProps, weightStyle, type A2uiCommonProps } from './a2ui-props';
 import { Icon, type IconName } from './icon';
 import { useKitPalette, useKitScheme } from './theme-context';
+import { localTarget } from './press-target';
+
+const Pressable = localTarget('tabs', 'select');
 
 export type TabsVariant = 'segmented' | 'underline';
 
@@ -76,9 +80,10 @@ export function Tabs(props: TabsProps): React.ReactElement {
     if (selectedIndex === undefined) setInternal(index);
     onChange?.(index);
   };
+  const group = usePart(underline ? 'tabs' : 'segmented', current, select);
   const content = tabs[current]?.child;
   const bar = (
-    <View style={trackStyle(underline, c)} accessibilityRole="tablist">
+    <View ref={group} style={trackStyle(underline, c)} accessibilityRole="tablist">
       {tabs.map((tab, index) => {
         const selected = index === current;
         const color = selected ? c.activeText : c.text;

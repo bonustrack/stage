@@ -171,6 +171,8 @@ export function DateTimeInput(props: DateTimeInputProps): React.ReactElement {
             }}
           />
           <DateTimeSheet
+            min={min}
+            max={max}
             open={sheet.draft.open}
             mode={mode}
             view={sheet.draft.view}

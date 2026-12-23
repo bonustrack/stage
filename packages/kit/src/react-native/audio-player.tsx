@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FONT_SIZE, fontName } from '../tokens';
-import { Pressable, Text as RNText, View } from 'react-native';
+import { Pressable as Seek, Text as RNText, View } from 'react-native';
+import { useActions } from './interaction';
 import { createAudioPlayer, type AudioPlayer as ExpoAudioPlayer, type AudioStatus } from 'expo-audio';
 import { Glyph } from './glyph';
 import { IconPause } from '@central-icons-react-native/round-outlined-radius-1-stroke-2/IconPause';
@@ -9,6 +10,9 @@ import { loadKitFonts } from './fonts.load';
 import { accessibilityProps, weightStyle, type A2uiCommonProps } from './a2ui-props';
 import { Text } from './text';
 import { useKitScheme } from './theme-context';
+import { pressTarget } from './press-target';
+
+const Pressable = pressTarget('audio', 'toggle');
 
 loadKitFonts();
 
@@ -120,11 +124,29 @@ export function useAudioPlayback(src: string, options: AudioPlaybackOptions = {}
   return { playing, position, duration, toggle, seek };
 }
 
+function useSeekTarget(duration: number, seek: (fraction: number) => void) {
+  return useActions<View>(
+    'audio',
+    duration > 0
+      ? [
+          {
+            name: 'seek',
+            value: { type: 'number', minimum: 0, maximum: 1 },
+            run: (next) => {
+              if (typeof next === 'number') seek(next);
+            },
+          },
+        ]
+      : [],
+  );
+}
+
 function WaveformPlayer(props: AudioPlayerProps): React.ReactElement {
   const { url, onPlay, accent = '#0a7cff', onAccent = '#ffffff' } = props;
   const count = props.barCount ?? DEFAULT_BAR_COUNT;
   const { playing, position, duration, toggle, seek } = useAudioPlayback(url, { onPlay });
   const [barWidth, setBarWidth] = useState(0);
+  const seekTarget = useSeekTarget(duration, seek);
   const bars = useMemo(() => (props.bars && props.bars.length > 0 ? props.bars : new Array<number>(count).fill(0.5)), [props.bars, count]);
 
   const progress = duration > 0 ? Math.min(position / duration, 1) : 0;
@@ -143,7 +165,8 @@ function WaveformPlayer(props: AudioPlayerProps): React.ReactElement {
       >
         <Glyph icon={playing ? IconPause : IconPlay} size={18} color={accent} />
       </Pressable>
-      <Pressable
+      <Seek
+        ref={seekTarget}
         style={{ flex: 1, height: WAVE_TRACK_H, justifyContent: 'center' }}
         onLayout={(ev) => {
           setBarWidth(ev.nativeEvent.layout.width);
@@ -166,7 +189,7 @@ function WaveformPlayer(props: AudioPlayerProps): React.ReactElement {
             />
           ))}
         </View>
-      </Pressable>
+      </Seek>
       <RNText style={{ color: onAccent, fontSize: FONT_SIZE['3xs'], minWidth: 34, textAlign: 'right', fontFamily: fontName.sans }}>
         {label}
       </RNText>

@@ -8,6 +8,118 @@
 
 Style logic lives in framework-free core modules (`text.styles.ts`, `button.styles.ts`, `control.styles.ts`, `layout.ts`); components target React Native via peer dependencies and render on every platform, web included.
 
+## Web interactions
+
+Kit binds [UI SDK](https://ui-sdk.dev/docs) (`@ui-sdk/core` 0.1.0-beta.26) to the existing React Native Web elements. Keep web extensions first (`.web.tsx` before `.tsx`, `.web.ts` before `.ts`), as Metro and the gallery do. No additional provider, registration code, browser extension or model is needed. The first mounted web control or frame loads the SDK bindings in a shared dynamic import. Regular Kit controls render immediately. Once loaded, the bindings use the latest state and skip anything already unmounted. If loading fails, Kit controls remain usable without SDK enhancements or browser tools. Native keeps its original press targets and refs. The framework-free A2UI client does not need React or a DOM.
+
+Open **Agent Playground** in the Kit gallery (`#/agent-playground--controls`). Inspect a frame, change Volume with an arrow key, send the local model update, request a toggle, or unmount it. The playground uses the same policy and dispatcher as the browser tools. It shows the last SDK change without its value. A local checkbox demonstrates undo; the controlled Settings checkbox demonstrates a host declining a request.
+
+### Discovery and execution
+
+On a secure, top-level page with a non-opaque origin Kit prefers `window.toolManager.registerTool` with draft `naturalLanguageProperties`, otherwise `document.modelContext.registerTool` with the flat Chrome descriptor. Neither API is polyfilled. Kit supplies an abort signal for each programmatic registration. Individual tools disappear on hide, disable or unmount, and the aggregates disappear with the last eligible target. Requery live refs after navigation, a surface change or a popup transition.
+
+| Tool                                                         | Input and result                                                                                                                                                                               |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kit_frame_<frame>`                                          | `{}` returns the current `revision`, registered action names and a page of visible controls for this `A2uiSurface`.                                                                            |
+| `kit_<frame>_<control>_<action>` or `kit_<control>_<action>` | One per available action. Use `{}` or the schema's `{ value }`, e.g. booleans for `setChecked`, bounded strings or slider numbers for `setValue`.                                              |
+| `snapshot`                                                   | `{}` returns up to 100 controls with live refs, family, safe labels, parent frame, actions and applicable state.                                                                               |
+| `query`                                                      | Filter by `kind`, `text` or `within` (a frame ref), and page with `from`. `more` counts remaining entries. Hidden content and `closed: true` are not supported.                                |
+| `act`                                                        | Up to ten ordered steps. Use refs returned by discovery, not selectors or fuzzy text. `expect` checks a visible boolean or number without reading text. Stops on the first unverified outcome. |
+
+The aggregate descriptors use the SDK's `agentTools` schemas with a Kit-only executor, not unrestricted SDK page discovery. This deliberately excludes arbitrary DOM text, hidden Kit controls and raw SDK actions that would bypass review. For example, after `query({ kind: 'frame' })`, call `query({ within: frame.ref, kind: 'switch' })` and use the returned switch ref in an `act` request:
+
+```json
+{
+  "steps": [
+    { "ref": "kit_f1_c2", "action": "expect", "args": [false] },
+    { "ref": "kit_f1_c2", "action": "setChecked", "args": [true] }
+  ]
+}
+```
+
+`ready` is a read or a verified sequence. `committed` and `unchanged` reflect observed control state; `not-applied` means the requested value was not observed. `pending` means Kit cannot verify the effect, for example after a press navigates away. No result proves a payment, signature or delivery. Do not automatically retry `invalid`, `denied`, `stale` or `needs-person`.
+
+A2UI writes follow the existing bindings. Model updates refresh controls and frame revisions; an approval does not survive a changed revision. No tool writes arbitrary model paths or sends an action event on behalf of a person. For bounded local history, focus a standalone uncontrolled `CheckBox` or `Slider` with no change handlers and use Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z. Kit uses `createUndoStack` only for these replay-safe values. Text keeps browser editing history. Controlled values, model updates, navigation, sends and external effects are not replayed. SDK `observe` can listen for primitive changes; the playground shows one scoped listener. Kit does not persist an activity log.
+
+### Privacy and browser support
+
+The browser tools expose only Kit's filtered registry. Do not publish an unrestricted `createAgent` over the same document. It can inspect other DOM content and invoke SDK actions outside the Kit policy. The `kit-*` SDK primitives forward their actions to the same guarded dispatcher as WebMCP.
+
+- Registrations and calls check secure top-level context, document origin and caller origin when provided. Kit cannot authenticate a caller the browser does not identify. Treat tool inputs as untrusted and enforce application authorization in the host.
+- Labels are limited to common interface terms, otherwise a family caption. Only selected, checked, pressed, busy, expanded and invalid flags and numeric control ranges are shared, not field text, message bodies, URLs or the data model. Mark private subtrees `data-agent-hidden` or `data-agent-secret`, and person-only controls `data-agent-confirm`.
+- Writes require a fresh review in a native modal dialog, initially focused on Cancel, outside discovery. A trusted click with live user activation in the visible focused document is required. Synthetic events and arguments cannot grant approval. Kit checks liveness, arguments and the target again afterward. A label cannot reliably describe a callback's side effects. Explicitly mark sensitive host actions and keep payment, signing and send authorization in the host.
+- Known sensitive or destructive controls, credential edits, links, text submission, gesture-dependent handlers, capture, fullscreen, frame dispatch and edits on shared-model frames require direct human interaction. `FilePicker` has no DOM target: the person uses its visible trigger.
+- On the Chrome path with both `SubmitEvent.agentInvoked` and `respondWith`, eligible text setters also register isolated `<form toolname="…_propose">` proposals. These never wrap or prefill from the live field. Submission clears the proposal and requests the same review, never direct submission of the app's form.
+
+### SDK coverage
+
+The matrix uses all 56 UI SDK documentation families (`@ui-sdk/core`). Every family is now implemented in `@stage-labs/kit` with a React Native component, a real `@ui-sdk/core` web primitive binding, and browser verification in `packages/kit/test/browser.mjs`. All 71 original Kit exports remain unchanged and native bundles never import `@ui-sdk/*` or web-only files.
+
+**56 of 56 UI SDK families implemented (0 excluded).** Web bindings live in [`src/react-native`](src/react-native): [`sdk-bridge.ts`](src/react-native/sdk-bridge.ts) / [`sdk-bridge.web.ts`](src/react-native/sdk-bridge.web.ts) and [`sdk-registry.web.ts`](src/react-native/sdk-registry.web.ts) for all standalone UI SDK components, plus [`control-behavior.ts`](src/react-native/control-behavior.ts), [`field-behavior.ts`](src/react-native/field-behavior.ts), [`calendar-behavior.web.ts`](src/react-native/calendar-behavior.web.ts), [`action-policy.ts`](src/react-native/action-policy.ts), and [`part-bindings.ts`](src/react-native/part-bindings.ts) for existing Kit components and WebMCP policy.
+
+| SDK family        | Subpath export                     | Kit binding and browser check                                                                                          |
+| ----------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Accordion         | `./react-native/accordion`         | `Accordion`: expandable sections, ARIA state, keyboard/click toggle (`uiSdkDisclosure`).                               |
+| Alert Dialog      | `./react-native/alert-dialog`      | `AlertDialog` and internal approval dialog: person-only confirm, initial focus (`frameActions`, `uiSdkOverlays`).      |
+| Autocomplete      | `./react-native/autocomplete`      | `Autocomplete`: free-text input with live suggestion filtering and selection (`uiSdkSelection`).                       |
+| Avatar            | `./react-native/avatar`            | `Avatar` and `Image` avatar variant: initials fallback, image loading state (`moreParts`, `uiSdkSelection`).           |
+| Button            | `./react-native/button`            | `Button`: root slot, keyboard activation, WebMCP policy (`frameActions`, `navigation`).                                |
+| Calendar          | `./react-native/calendar`          | `Calendar` and `DateTimeInput`: month navigation, day selection (`moreParts`, `uiSdkForms`).                           |
+| Carousel          | `./react-native/carousel`          | `Carousel`: slide navigation, next/previous buttons and dot indicators (`uiSdkData`).                                  |
+| Checkbox          | `./react-native/checkbox`          | `Checkbox`, `CheckboxGroup` and `CheckBox`: checked state, group toggling, undo/redo (`history`, `uiSdkForms`).        |
+| Collapsible       | `./react-native/collapsible`       | `Collapsible`: disclosure trigger and content region (`uiSdkDisclosure`).                                              |
+| Color Picker      | `./react-native/color-picker`      | `ColorPicker`: swatch arrow focus and selection (`moreParts`).                                                         |
+| Combobox          | `./react-native/combobox`          | `Combobox`: filterable dropdown input and option selection (`uiSdkSelection`).                                         |
+| Command           | `./react-native/command`           | `Command`: filterable command palette with grouped items and shortcuts (`uiSdkSelection`).                             |
+| Date Input        | `./react-native/date-input`        | `DateInput`: editable year/month/day segments with arrow stepping (`uiSdkForms`).                                      |
+| Date Picker       | `./react-native/date-picker`       | `DatePicker` and `DateTimeInput`: trigger and calendar popover selection (`moreParts`, `uiSdkForms`).                  |
+| Dialog            | `./react-native/dialog`            | `Dialog` and `Modal`: modal overlay, open/close and Escape dismissal (`navigation`, `uiSdkOverlays`).                  |
+| Drawer            | `./react-native/drawer`            | `Drawer`: slide-in edge sheet with trigger and close controls (`uiSdkOverlays`).                                       |
+| Field             | `./react-native/field`             | `Field`, `FieldGroup`, `FieldSet` and `TextField`: label, description, error wiring (`frameActions`, `uiSdkForms`).    |
+| File Input        | `./react-native/file-input`        | `FileInput`: person-only file dropzone and attachment list (`uiSdkForms`).                                             |
+| Hover Card        | `./react-native/hover-card`        | `HoverCard`: hover/focus preview card over trigger (`uiSdkOverlays`).                                                  |
+| Image Cropper     | `./react-native/image-cropper`     | `ImageCropper`: zoom, rotate, flip and crop frame controls (`uiSdkData`).                                              |
+| Input             | `./react-native/input`             | `Input` and `TextField`: controlled text editing and verified proposals (`frameActions`, `uiSdkForms`).                |
+| Label             | `./react-native/label`             | `Label` and `TextField` label: focus forwarding to control (`frameActions`, `uiSdkForms`).                             |
+| Listbox           | `./react-native/listbox`           | `Listbox`: single/multi option list selection (`uiSdkSelection`).                                                      |
+| Menu              | `./react-native/dropdown-menu`     | `DropdownMenu`: role, arrow focus and person-only destructive items (`navigation`).                                    |
+| Menubar           | `./react-native/menubar`           | `Menubar`: horizontal application menu bar with dropdown menus (`uiSdkOverlays`).                                      |
+| Meter             | `./react-native/meter`             | `Meter`: bounded measurement gauge with optimum threshold (`uiSdkDisclosure`).                                         |
+| Navigation Menu   | `./react-native/navigation-menu`   | `NavigationMenu`: grouped navigation sections and link panels (`uiSdkOverlays`).                                       |
+| Number Input      | `./react-native/number-input`      | `NumberInput`: numeric stepper with increment, decrement and clamping (`uiSdkForms`).                                  |
+| OTP Input         | `./react-native/otp-input`         | `OTPInput`: segmented verification slots, redacted from agents (`uiSdkForms`).                                         |
+| Pagination        | `./react-native/pagination`        | `Pagination`: page numbers, next/previous navigation and ellipsis (`uiSdkOverlays`).                                   |
+| Password Input    | `./react-native/password-input`    | `PasswordInput` and obscured `TextField`: reveal toggle, redacted from agents (`frameActions`, `forms`, `uiSdkForms`). |
+| Popover           | `./react-native/popover`           | `Popover`: anchored trigger and dismissible content panel (`uiSdkOverlays`).                                           |
+| Preferences       | `./react-native/preferences`       | `Preferences`: system/light/dark scheme selector wired to `createColorScheme` (`uiSdkDisclosure`).                     |
+| Progress          | `./react-native/progress`          | `Progress` and `Spinner`: determinate/indeterminate progressbar (`navigation`, `uiSdkDisclosure`).                     |
+| Radio             | `./react-native/radio`             | `RadioGroup` and `ChoicePicker`: mutually exclusive options (`navigation`, `uiSdkForms`).                              |
+| Rating            | `./react-native/rating`            | `Rating`: interactive star rating picker (`uiSdkForms`).                                                               |
+| Resizable         | `./react-native/resizable`         | `Resizable`: split panes with adjustable divider handle (`uiSdkData`).                                                 |
+| Scroll Area       | `./react-native/scroll-area`       | `ScrollArea` and `List`: scrollable viewport with overflow tracking (`moreParts`, `uiSdkDisclosure`).                  |
+| Segmented Control | `./react-native/segmented-control` | `SegmentedControl` and segmented `Tabs`: segment selection (`navigation`, `uiSdkForms`).                               |
+| Select            | `./react-native/select`            | `Select`: popup option selector with keyboard/click selection (`uiSdkSelection`).                                      |
+| Separator         | `./react-native/separator`         | `Separator` and `Divider`: horizontal/vertical separator role (`navigation`, `uiSdkDisclosure`).                       |
+| Slider            | `./react-native/slider`            | `Slider`: thumb input, model updates, arrow steps and readback (`frameActions`).                                       |
+| Stepper           | `./react-native/stepper`           | `Stepper`: multi-step task navigator with previous/next controls (`uiSdkDisclosure`).                                  |
+| Switch            | `./react-native/switch`            | `Switch` and switch `CheckBox`: toggle state and readback (`frameActions`, `uiSdkForms`).                              |
+| Tabs              | `./react-native/tabs`              | `Tabs`: tablist, tab panels, arrow focus and selection (`navigation`).                                                 |
+| Textarea          | `./react-native/textarea`          | `Textarea` and multiline `TextField`: editing and redaction (`frameActions`, `uiSdkForms`).                            |
+| Time Input        | `./react-native/time-input`        | `TimeInput`: editable hour, minute and second segments (`uiSdkForms`).                                                 |
+| Timeline          | `./react-native/timeline`          | `Timeline`: chronological event items with completion states (`uiSdkDisclosure`).                                      |
+| Toast             | `./react-native/toast`             | `ToastRegion` and `createToastStore`: live notification queue with dismiss (`uiSdkDisclosure`).                        |
+| Toggle            | `./react-native/toggle`            | `Toggle`, `ToggleGroup` and `ChoicePicker` chips: pressed state (`navigation`, `uiSdkForms`).                          |
+| Token Input       | `./react-native/token-input`       | `TokenInput`: chip tokens with Enter creation and removal (`uiSdkSelection`).                                          |
+| Toolbar           | `./react-native/toolbar`           | `Toolbar`: composite button toolbar with active item state (`uiSdkOverlays`).                                          |
+| Tooltip           | `./react-native/tooltip`           | `Tooltip`: tooltip content role (`navigation`).                                                                        |
+| Tree              | `./react-native/tree`              | `Tree`: expandable hierarchical tree nodes and selection (`uiSdkData`).                                                |
+| Trigger Menu      | `./react-native/trigger-menu`      | `TriggerMenu`: caret-triggered mention/command suggestion menu (`uiSdkSelection`).                                     |
+| Waterfall         | `./react-native/waterfall`         | `Waterfall`: nested timing span bars and duration readout (`uiSdkData`).                                               |
+
+### Run the checks
+
+From the repository root run `bun test --parallel packages/kit/test` and `bash scripts/check-source.sh`. For real browser checks start `bun run --cwd packages/kit storybook --host 127.0.0.1 --port 6006`. With Playwright and its Chromium binary available to the runner, run `node packages/kit/test/browser.mjs` and `node packages/kit/test/browser.mjs --trial`. `KIT_GALLERY` overrides the URL and `KIT_BROWSER` can point to an external Playwright module or a module exporting `launch()`. Both variants exercise real DOM events with instrumented browser registration APIs, not a live browser agent. The default run also opens the playground without an injected registrar. No browser harness is shipped to consumers.
+
 ## Design north star: A2UI first, ChatKit for the extras
 
 **Kit's components are the [A2UI v1.0 basic catalog](https://a2ui.org/specification/v1.0-a2ui/).** Every basic catalog component exists under its A2UI name with its A2UI props, literal unions and defaults. Where A2UI is silent, Kit adds extras that keep the names of [OpenAI ChatKit](https://openai.github.io/chatkit-js/) (`size`, `color`, `pill`, `block`, `ThemeOption`, ...). Rules:

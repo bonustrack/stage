@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconCrossMedium } from '@central-icons-react-native/round-outlined-radius-1-stroke-2/IconCrossMedium';
 import { BLOCK_RADIUS_DEFAULT, type Color, type KitPalette } from '../tokens';
@@ -12,6 +12,9 @@ import { Text } from './text';
 import { Tooltip } from './tooltip';
 import { useKitPaletteFor, useKitScheme } from './theme-context';
 import { TriggerContext } from './trigger-context';
+import { localTarget } from './press-target';
+
+const Pressable = localTarget('dialog', 'open');
 
 export const MODAL = {
   maxWidth: 480,

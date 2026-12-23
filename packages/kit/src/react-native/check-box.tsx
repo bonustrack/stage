@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text as RNText, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text as RNText, View, type ViewStyle } from 'react-native';
 import type { ValidationResult } from '../a2ui/protocol';
 import { styleList } from '../control.styles';
 import { FONT_SIZE, fontName } from '../tokens';
@@ -8,6 +8,8 @@ import { WithChecks } from './control-trigger';
 import { Icon } from './icon';
 import { useKitScheme } from './theme-context';
 import { loadKitFonts } from './fonts.load';
+import { useActions } from './interaction';
+import { localToggles } from './field-actions';
 
 loadKitFonts();
 
@@ -104,12 +106,31 @@ export function CheckBox(props: CheckBoxProps): React.ReactElement {
     setChecked(!checked);
     onChange?.(!checked);
   };
+  const target = useActions<View>(
+    isSwitch ? 'switch' : 'checkbox',
+    disabled
+      ? []
+      : [
+          {
+            name: 'setChecked',
+            read: () => checked,
+            reversible: value === undefined && !onChange,
+            local: onChange !== undefined && localToggles.has(onChange),
+            value: { type: 'boolean' },
+            run: (next) => {
+              if (typeof next === 'boolean' && next !== checked) toggle();
+            },
+          },
+        ],
+  );
   return (
     <WithChecks checks={checks} weight={weight}>
       {(rootStyle) => (
         <Pressable
+          ref={target}
           accessibilityRole={isSwitch ? 'switch' : 'checkbox'}
           accessibilityState={{ checked, disabled }}
+          aria-checked={Platform.OS === 'web' ? checked : undefined}
           accessibilityLabel={label ?? name}
           {...accessibilityProps(accessibility)}
           disabled={disabled}

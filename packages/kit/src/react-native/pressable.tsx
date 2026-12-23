@@ -1,4 +1,7 @@
-import { Pressable as RNPressable, type PressableProps, type ViewStyle } from 'react-native';
+import { type PressableProps, type ViewStyle } from 'react-native';
+import { pressTarget } from './press-target';
+
+const RNPressable = pressTarget('pressable', 'activate');
 
 export interface KitPressableProps extends PressableProps {
   pressedOpacity?: number;

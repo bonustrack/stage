@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Pressable, Text, type PressableProps, type TextStyle, type ViewStyle } from 'react-native';
+import { Text, type PressableProps, type TextStyle, type ViewStyle } from 'react-native';
 import {
   resolveButtonVariant,
   resolveColors,
@@ -16,6 +16,9 @@ import { ContentColorProvider } from './content-color';
 import { Spinner } from './spinner';
 import { useKitScheme } from './theme-context';
 import { useTriggerPress } from './trigger-context';
+import { pressTarget } from './press-target';
+
+const Pressable = pressTarget('button', 'activate');
 
 export type { ButtonColor, ButtonControlVariant, ButtonHint, ButtonSize, ButtonVariant } from '../button.styles';
 

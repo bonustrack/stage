@@ -1,3 +1,4 @@
+import { usePart } from './parts';
 import { View, type ViewStyle } from 'react-native';
 import { flushBleed } from '../layout';
 import { schemePalette } from '../tokens';
@@ -39,5 +40,6 @@ export function Divider(props: DividerProps): React.ReactElement {
     backgroundColor: color ?? schemePalette(dark).border,
     ...weightStyle(weight),
   };
-  return <View {...accessibilityProps(accessibility)} style={style ? [base, style] : base} />;
+  const part = usePart(axis === 'vertical' ? 'vertical' : 'separator');
+  return <View ref={part} {...accessibilityProps(accessibility)} style={style ? [base, style] : base} />;
 }
