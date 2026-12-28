@@ -3,23 +3,13 @@ name: App preview
 # Per-branch JS-bundle preview for the Metro dev-client (#236, #256).
 #
 # What it does: on EVERY push to ANY branch it publishes the app's JS bundle as
-# an EAS Update on a per-branch channel and surfaces a clickable dev-client deep
-# link. Less taps it on a device that has the dev-client APK; the installed app
-# swaps its JS for that branch's bundle — no new APK per push.
+# an EAS Update on a per-branch channel. The dev client lists every branch on
+# its own Updates page (signed in to Expo) and swaps its JS for that branch's
+# bundle, so a push needs no new APK.
 #
-# TRIGGER (changed): runs on `push` to any branch (branches: ['**']), not just
-# PRs. Every commit to every branch auto-publishes a preview — no /preview
-# comment, no PR required. Branch maps 1:1 to its own EAS channel so each branch
-# gets an independent preview + deep link.
-#
-# HOW THE DEEP LINK IS SURFACED (no PR context on a push):
-#   • ALWAYS: written to the GitHub Actions job SUMMARY ($GITHUB_STEP_SUMMARY)
-#     with the launcher URL, raw deep link and QR — open the run to grab it.
-#   • WHEN A PR EXISTS for the pushed branch: also publishes the clickable
-#     "Preview" commit status on the head SHA (target_url -> launcher), so the
-#     existing PR "Preview" check keeps working exactly as before (#256). A
-#     commit status is the only mechanism GitHub honors for a custom link target
-#     (a github-actions[bot] Check Run has its details_url overridden).
+# The "Preview" commit status (and "Main preview" on main) carries the address
+# of the immutable update, which Settings, Load main update reads in the app
+# (apps/stage/components/settings/DevClientUpdate.model.ts). It is not a page.
 #
 # CONCURRENCY: keyed on the branch ref so rapid pushes cancel the in-flight
 # superseded run (one live preview per branch) on PR branches only.
@@ -34,7 +24,7 @@ name: App preview
 # that change native code still need an APK (see native guard).
 #
 # REQUIRES (native, one-time): the dev-client APK must include `expo-updates`.
-# Until that APK is installed, the deep link has no updates client to load it.
+# Until that APK is installed, there is no updates client to load the preview.
 
 on:
   push:
@@ -134,11 +124,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$TMPDIR"
-          # One EAS channel per git branch, named by channelKey() in
-          # apps/proxy/src/branchChannel.ts: [A-Za-z0-9.-] kept, every other
-          # byte written as _xx (feat/foo -> feat_2ffoo), so two branches never
-          # share a channel. bundler.stage.box/<branch> maps paths with the same
-          # function, so /feat/foo and /feat%2Ffoo load this channel.
+          # One EAS channel per git branch: [A-Za-z0-9.-] kept, every other byte
+          # written as _xx (feat/foo -> feat_2ffoo), so two branches never share
+          # a channel.
           BRANCH="$(bun ../../scripts/pr-preview/channel-key.mjs "$RAW_BRANCH")"
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
           # Git short-hash: the unambiguous identity of the previewed commit. We
@@ -175,9 +163,6 @@ jobs:
           #      dev-client consumes, WITHOUT re-bundling. --non-interactive needs
           #      EXPO_TOKEN (set above). eas-cli is pinned (not @latest) so bunx
           #      resolves one cached version instead of re-checking the registry.
-          #
-          # The deep link rides the shared update groupId, unchanged by these flags,
-          # so the launcher still resolves (eas-deeplink.mjs).
           bunx eas-cli@20.1.0 --version &
           EAS_PID=$!
           bunx expo export \
@@ -198,8 +183,7 @@ jobs:
           wait "$EAS_PID"
           # Ensure a channel with the branch's name exists and points at the
           # branch (EAS links same-named channel->branch on create). Channels
-          # are what u.expo.dev resolves manifests by, and bundler.stage.box/
-          # <branch> proxies exactly that lookup. Idempotent: exists -> no-op.
+          # are what u.expo.dev resolves manifests by. Idempotent: exists -> no-op.
           bunx eas-cli@20.1.0 channel:create "$BRANCH" --non-interactive > /dev/null 2>&1 \
             || true
           bunx eas-cli@20.1.0 update \
@@ -209,56 +193,32 @@ jobs:
             --input-dir dist \
             --message "${RAW_BRANCH}@${SHORT_SHA} (${{ github.sha }})" \
             --non-interactive --json > eas-update.json
-          node ../../scripts/pr-preview/eas-deeplink.mjs eas-update.json >> "$GITHUB_OUTPUT"
+          node ../../scripts/pr-preview/eas-manifest.mjs eas-update.json >> "$GITHUB_OUTPUT"
 
-      - name: Write preview deep link to job summary
+      - name: Write the preview to the job summary
         run: |
-          set -euo pipefail
-          MANIFEST='${{ steps.update.outputs.manifest }}'
-          DEEPLINK='${{ steps.update.outputs.deeplink }}'
-          BRANCH='${{ steps.update.outputs.branch }}'
-          SHORT_SHA='${{ steps.update.outputs.short_sha }}'
-          LAUNCHER="https://bundler.stage.box/preview-launcher.html?u=$(node -e "process.stdout.write(encodeURIComponent(process.argv[1]))" "$MANIFEST")"
-          QR="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=$(node -e "process.stdout.write(encodeURIComponent(process.argv[1]))" "$DEEPLINK")"
           {
-            echo "## App preview - \`${{ github.ref_name }}\` @ \`$SHORT_SHA\`"
+            echo "## App preview - \`${{ github.ref_name }}\` @ \`${{ steps.update.outputs.short_sha }}\`"
             echo ""
-            echo "**commit \`$SHORT_SHA\`** (\`${{ github.sha }}\`)"
+            echo "Open it from the dev client's Updates page, branch \`${{ steps.update.outputs.branch }}\`."
             echo ""
             echo "**Required Android runtime:** \`${{ steps.native.outputs.runtime }}\`"
-            echo "A dev-client APK with this exact runtime is required. An incompatible APK cannot load this OTA."
-            echo ""
-            echo "**Channel:** \`$BRANCH\` &nbsp;·&nbsp; **commit:** \`$SHORT_SHA\`"
-            echo ""
-            echo "[Open dev-client preview ($SHORT_SHA)]($LAUNCHER)"
-            echo ""
-            echo "Raw deep link (tap on device) - commit \`$SHORT_SHA\`:"
-            echo ""
-            echo "\`$DEEPLINK\`"
-            echo ""
-            echo "![QR]($QR)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # When a PR exists for this branch, the clickable "Preview" commit status on
-      # the head SHA satisfies the existing PR check (#256). On a plain push with
-      # no PR this is harmless (the summary already carries the link). A commit
-      # status is the only mechanism GitHub honors for a custom link target.
-      - name: Publish clickable "Preview" status
+      # Read by Settings, Load main update in the app.
+      - name: Publish the "Preview" status
         uses: actions/github-script@v7
         with:
           script: |
-            const manifest = `${{ steps.update.outputs.manifest }}`;
-            const target =
-              'https://bundler.stage.box/preview-launcher.html?u=' + encodeURIComponent(manifest);
             const shortSha = `${{ steps.update.outputs.short_sha }}`;
-            const description = `Open dev-client preview ${shortSha} (matching runtime APK required)`;
+            const description = `Preview ${shortSha} is on the dev client's Updates page`;
             const status = {
               owner: context.repo.owner,
               repo: context.repo.repo,
               sha: context.sha,
               state: 'success',
               context: 'Preview',
-              target_url: target,
+              target_url: `${{ steps.update.outputs.manifest }}`,
               description,
             };
             await github.rest.repos.createCommitStatus(status);

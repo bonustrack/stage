@@ -2,18 +2,12 @@ name = "proxy"
 main = "src/index.ts"
 compatibility_date = "2026-06-01"
 
-# Both hostnames need proxied (orange-cloud) DNS records in the stage.box zone
-# so the Worker routes intercept at the edge.
+# The hostname needs a proxied (orange-cloud) DNS record in the stage.box zone
+# so the Worker route intercepts at the edge.
 #
 # proxy.stage.box: link-preview / image-resize / x402 endpoints for the app
 # (record: AAAA 100:: proxied - the Worker answers before any origin).
-#
-# bundler.stage.box: /<branch> proxies the EAS Update manifest for that
-# branch's channel so the expo dev client loads previews from a stable
-# per-branch URL; browsers on other paths fall through to the GitHub Pages
-# origin (dev hub + launcher), so its record stays a proxied CNAME to
-# bonustrack.github.io.
-routes = [{ pattern = "proxy.stage.box/*", zone_name = "stage.box" }, { pattern = "bundler.stage.box/*", zone_name = "stage.box" }]
+routes = [{ pattern = "proxy.stage.box/*", zone_name = "stage.box" }]
 
 # Records which address claimed which *.stage.base.eth name (one per address).
 # The operator key that creates the names lives in the NAMES_OPERATOR_KEY secret.

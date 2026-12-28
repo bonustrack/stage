@@ -153,7 +153,7 @@ function DevClientUpdate(): React.ReactElement | null {
         </Text>
       ) : null}
       {!info.runtime ? <Text {...FOOTER_TEXT}>This dev client has no known native runtime.</Text> : null}
-      <Pressable accessibilityRole="link" {...bubbleLinkProps('https://bundler.stage.box/', openInBubbleLink)} pressedOpacity={0.6}>
+      <Pressable accessibilityRole="link" {...bubbleLinkProps(`${STAGE_GITHUB_URL}/releases/tag/dev-client`, openInBubbleLink)} pressedOpacity={0.6}>
         <Text {...FOOTER_TEXT} color="link" style={{ textDecorationLine: 'underline' }}>
           Dev-client downloads
         </Text>
