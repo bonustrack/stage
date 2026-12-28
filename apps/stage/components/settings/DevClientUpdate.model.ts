@@ -74,10 +74,8 @@ export function previewFromStatus(value: unknown): { gitHash: string; url: strin
   const preview = preferredPreviewStatus(data.statuses);
   if (preview?.state !== 'success' || typeof preview.target_url !== 'string')
     throw new Error('The main update is not published yet. Try again after its Preview check finishes.');
-  const launcher = new URL(preview.target_url);
-  if (launcher.origin !== 'https://bundler.stage.box' || launcher.pathname !== '/preview-launcher.html')
-    throw new Error('The main preview link is not a Stage launcher.');
-  return { gitHash: data.sha, url: immutablePreviewUrl(launcher.searchParams.get('u') ?? '') };
+  const olderLink = new URL(preview.target_url).searchParams.get('u');
+  return { gitHash: data.sha, url: immutablePreviewUrl(olderLink ?? preview.target_url) };
 }
 
 function preferredPreviewStatus(statuses: unknown[]): Record<string, unknown> | undefined {

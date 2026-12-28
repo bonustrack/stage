@@ -22,8 +22,7 @@ apps/
               #   desktop/     Electron shell that bundles the web export (nested workspace)
               #   extension/   Chrome Manifest V3 shell around the same web export
   proxy/      # Cloudflare Worker: link previews, image resize, x402, XMTP history/push relays,
-              #   the *.stage.base.eth names service, user node publishing (/nodes), and the
-              #   bundler.stage.box manifest proxy
+              #   the *.stage.base.eth names service, user node publishing (/nodes)
   dispatch/   # Cloudflare Workers dispatch (nodes.stage.box) and nodes-outbound: run the nodes users
               #   publish, each in its own Workers for Platforms sandbox (no node code in this repo)
   push/       # XMTP notification server (upstream image, deployed to Fly as stage-push)

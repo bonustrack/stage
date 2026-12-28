@@ -1,8 +1,7 @@
 # proxy
 
-Stage's edge services as one **Cloudflare Worker** on `proxy.stage.box`, plus
-the `bundler.stage.box` per-branch manifest proxy. Runs entirely on the Workers
-runtime - no Express, no origin, no laptop dependency.
+Stage's edge services as one **Cloudflare Worker** on `proxy.stage.box`.
+Runs entirely on the Workers runtime - no Express, no origin, no laptop dependency.
 
 - **Link previews:** given an http(s) URL it fetches the page at the edge,
   parses OpenGraph / Twitter-card / `<title>` / meta description / favicon, and
@@ -161,8 +160,7 @@ cd apps/proxy
 bunx wrangler deploy
 ```
 
-`wrangler.toml` binds the Worker to the routes `proxy.stage.box/*` and
-`bundler.stage.box/*` on the `stage.box` zone, the `NAMES_KV` namespace and
+`wrangler.toml` binds the Worker to the route `proxy.stage.box/*` on the `stage.box` zone, the `NAMES_KV` namespace and
 the `NAMES_CLAIMS` Durable Object (SQLite-backed, created by the `v1` migration)
 and the `ATTACHMENTS` R2 bucket (`stage`, created once in the
 dashboard; a deploy fails while it does not exist);
@@ -171,8 +169,8 @@ with `wrangler secret put`, never committed. So are `NODES_CF_API_TOKEN` (an
 account API token, owned by the account rather than a person so its API budget
 is its own, with only Workers Scripts, Edit) and
 `NODES_CF_ACCOUNT_ID`, set in the dashboard (Workers & Pages, proxy, Settings,
-Variables and Secrets, type Secret) so a deploy keeps them. Both hostnames are proxied
-(orange-cloud) DNS records, so the routes intercept at the edge before any
+Variables and Secrets, type Secret) so a deploy keeps them. The hostname is a proxied
+(orange-cloud) DNS record, so the route intercepts at the edge before any
 origin. Cloudflare Workers Builds deploys it on every push to `main` that touches `apps/proxy/`, `packages/client/`, `bun.lock` or the root `package.json`: it installs with `bun install --frozen-lockfile` (Bun 1.5.0 via the `BUN_VERSION` build variable), runs `bun check` and `bun run test` in `apps/proxy`, then `bunx wrangler deploy`. Builds and logs are in the Cloudflare dashboard under the `proxy` Worker.
 
 ```sh

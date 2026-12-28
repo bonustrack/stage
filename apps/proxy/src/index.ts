@@ -1,5 +1,4 @@
 import { NODE_PUBLISH_PATH, clientRateKey } from '@stage-labs/client/nodes/hosting';
-import { BUNDLER_HOST, handleBundler } from './bundler.ts';
 import { fetchPage } from './fetchPage.ts';
 import { fetchImage, parseWidth } from './fetchImage.ts';
 import { parseMeta } from './parse.ts';
@@ -213,8 +212,7 @@ function routePrefixed(request: Request, env: ProxyEnv, pathname: string): Promi
 
 export default {
   async fetch(request: Request, env: ProxyEnv, ctx: ExecutionContext): Promise<Response> {
-    const { hostname, pathname } = new URL(request.url);
-    if (hostname === BUNDLER_HOST) return handleBundler(request);
+    const { pathname } = new URL(request.url);
     if (pathname === '/health') {
       return new Response('ok', { headers: { 'content-type': 'text/plain', ...BASE_HEADERS } });
     }

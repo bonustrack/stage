@@ -22,7 +22,7 @@ function hashSource(script) {
   return `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
 }
 
-const inlineSources = ['public/index.html', 'public/preview-launcher.html'].flatMap(inlineScripts).map(hashSource);
+const inlineSources = inlineScripts('public/index.html').map(hashSource);
 
 describe('web Content Security Policy', () => {
   test('is enforced without reporting private URLs to a collector', () => {
@@ -50,7 +50,7 @@ describe('web Content Security Policy', () => {
   });
 
   test('allows only bundled scripts, XMTP WebAssembly and the exact inline scripts', () => {
-    expect(inlineSources).toHaveLength(2);
+    expect(inlineSources).toHaveLength(1);
     expect(sources.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'", ...inlineSources]);
     expect(sources.get('script-src-attr')).toEqual(["'none'"]);
     expect(hashSource(`${inlineScripts('public/index.html')[0]} `)).not.toBe(inlineSources[0]);

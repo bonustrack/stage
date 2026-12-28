@@ -24,7 +24,7 @@ function manifest(gitHash = OLD_SHA, runtimeVersion = 'old-runtime', id = OLD_ID
 }
 
 function previewStatus(url: string, context = 'Preview'): { context: string; state: string; target_url: string } {
-  return { context, state: 'success', target_url: `https://bundler.stage.box/preview-launcher.html?u=${encodeURIComponent(url)}` };
+  return { context, state: 'success', target_url: url };
 }
 
 function status(gitHash: string, url: string): string {
@@ -87,6 +87,12 @@ describe('main dev-client manifests', () => {
       expect(() => previewFromStatus(JSON.parse(status(OLD_SHA, target)))).toThrow();
     }
     expect(() => previewFromStatus({ sha: OLD_SHA, statuses: [{ context: 'Preview', state: 'pending' }] })).toThrow('not published');
+  });
+
+  test('still reads the launcher links of commits published before the bundler was removed', () => {
+    const older = (url: string): string => `https://bundler.stage.box/preview-launcher.html?u=${encodeURIComponent(url)}`;
+    expect(previewFromStatus(JSON.parse(status(OLD_SHA, older(OLD_GROUP))))).toEqual({ gitHash: OLD_SHA, url: OLD_GROUP });
+    expect(() => previewFromStatus(JSON.parse(status(OLD_SHA, older(`${PROJECT}?channel-name=main`))))).toThrow('immutable');
   });
 
   test('prefers the main-only status and validates historical immutable links', () => {
