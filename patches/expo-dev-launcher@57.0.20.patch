@@ -13,3 +13,58 @@ index 1a3b8706b1130fb1899c9d6cf5cc20fd6de77df7..32e3e723b13f50b2de15eb1603044e65
            }
          } ?: run {
          // If no pending intent is available, use the extras from the intent that was used to launch the app.
+diff --git a/android/src/debug/java/expo/modules/devlauncher/services/SessionService.kt b/android/src/debug/java/expo/modules/devlauncher/services/SessionService.kt
+index 52557ffe4f3aa11b8896307972dfa1d635ae570f..036106ca337d1fa542a8f8cd98325bd417f48888 100644
+--- a/android/src/debug/java/expo/modules/devlauncher/services/SessionService.kt
++++ b/android/src/debug/java/expo/modules/devlauncher/services/SessionService.kt
+@@ -2,12 +2,16 @@ package expo.modules.devlauncher.services
+ 
+ import android.content.SharedPreferences
+ import androidx.core.content.edit
++import com.apollographql.apollo.api.ApolloResponse
++import com.apollographql.apollo.exception.ApolloHttpException
++import com.apollographql.apollo.exception.ApolloNetworkException
+ import expo.modules.devlauncher.MeQuery
+ import expo.modules.devlauncher.compose.Session
+ import expo.modules.devlauncher.compose.saveToPreferences
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.SupervisorJob
++import kotlinx.coroutines.delay
+ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlinx.coroutines.flow.asStateFlow
+ import kotlinx.coroutines.flow.launchIn
+@@ -45,7 +49,17 @@ class SessionService(
+ 
+       _user.update { UserState.Fetching }
+ 
+-      val me = apolloClientService.fetchMe()
++      var me = apolloClientService.fetchMe()
++      var retryDelay = 1_000L
++      // A failed request says nothing about the saved session, so keep it and try again.
++      while (me.isTransientFailure() && _session.value == newSession) {
++        delay(retryDelay)
++        retryDelay = (retryDelay * 2).coerceAtMost(15_000L)
++        me = apolloClientService.fetchMe()
++      }
++      if (_session.value != newSession) {
++        return@onEach
++      }
+       val data = me.data
+       if (me.hasErrors() || data == null) {
+         // TOOD(@lukmccall): Handle errors properly
+@@ -66,6 +80,14 @@ class SessionService(
+       .launchIn(sessionScope)
+   }
+ 
++  private fun ApolloResponse<*>.isTransientFailure(): Boolean {
++    return when (val cause = exception) {
++      is ApolloNetworkException -> true
++      is ApolloHttpException -> cause.statusCode == 429 || cause.statusCode >= 500
++      else -> false
++    }
++  }
++
+   fun setSession(newSession: Session?) {
+     newSession.saveToPreferences(sessionStore)
+     apolloClientService.setSession(newSession?.sessionSecret)
